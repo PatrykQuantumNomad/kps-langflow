@@ -1,0 +1,15 @@
+version: 3
+automerge: true
+parallel_plan: true
+parallel_apply: true
+projects:
+- name: langflow-ide-prod
+  dir: iac/ide/environments/prod
+  workflow: kube-deploy
+  autoplan:
+    when_modified: ["*.hcl", "../*.hcl", "../../infra/*.tf", "../../infra/*.yaml"]
+- name: langflow-postgresql-prod
+  dir: iac/postgresql/environments/prod
+  workflow: kube-deploy
+  autoplan:
+    when_modified: ["*.hcl", "../*.hcl", "../../infra/*.tf", "../../infra/*.yaml"]
