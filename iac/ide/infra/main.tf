@@ -91,8 +91,8 @@ resource "helm_release" "langflow_ide" {
     local.ingress,
     local.external_database
   ]
-   
-  postrender = {
+
+  postrender {
     binary_path = "./patch-ingress.sh"
     args = ["${data.terraform_remote_state.ingress.outputs.ingress_class_name}"]
   }
