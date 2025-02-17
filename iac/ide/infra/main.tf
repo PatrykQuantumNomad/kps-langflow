@@ -20,7 +20,6 @@ ingress:
       hosts:
         - ${var.langflow_ide_domain}
   annotations:
-    "kubernetes.io/ingress.class": "${data.terraform_remote_state.ingress.outputs.ingress_class_name}"
     "nginx.ingress.kubernetes.io/proxy-buffer-size": "128k"
     "external-dns.alpha.kubernetes.io/hostname": "${var.langflow_ide_domain}."
     "cert-manager.io/cluster-issuer": ${data.terraform_remote_state.certs.outputs.letsencrypt_cluster_issuer_prod}
@@ -92,5 +91,9 @@ resource "helm_release" "langflow_ide" {
     local.ingress,
     local.external_database
   ]
-   
+
+  postrender {
+    binary_path = "./patch-ingress.sh"
+    args = ["${data.terraform_remote_state.ingress.outputs.ingress_class_name}"]
+  }
 }
