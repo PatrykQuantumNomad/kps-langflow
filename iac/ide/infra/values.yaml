@@ -1,134 +1,993 @@
-fullnameOverride: "langflow-ide"
+## @section Common parameters
+
+## @param kubeVersion Override Kubernetes version
+##
+kubeVersion: ""
+## @param nameOverride String to partially override common.names.fullname template (will maintain the release name)
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override common.names.fullname template
+##
+fullnameOverride: ""
+## @param commonLabels Add labels to all the deployed resources
+##
+commonLabels: {}
+## @param commonAnnotations Add annotations to all the deployed resources
+##
+commonAnnotations: {}
+## @param extraDeploy Extra objects to deploy (evaluated as a template)
+##
+extraDeploy: []
+
+## @section Service Account parameters
+
+## ServiceAccount configuration
+##
 serviceAccount:
+  ## @param serviceAccount.create Specifies whether a ServiceAccount should be created
+  ##
   create: true
-  annotations: {}
+  ## @param serviceAccount.name The name of the ServiceAccount to use
+  ## If not set and create is true, a name is generated using the common.names.fullname template
+  ##
   name: ""
-securityContext:
-  capabilities:
-    drop:
-      - ALL
-  readOnlyRootFilesystem: true
-  runAsNonRoot: true
-  runAsUser: 1000
-  allowPrivilegeEscalation: false
-  runAsGroup: 1000
-podSecurityContext:
-  fsGroup: 1000
-  runAsUser: 1000
-  runAsNonRoot: true
-  runAsGroup: 1000
-langflow:
-  global:
-    image:
-      tag: "latest"
-  backend:
-    replicaCount: 1
-    service:
-      type: ClusterIP
-      port: 7860
-    backendOnly: true
-    numWorkers: 1
-    image:
-      repository: langflowai/langflow
-      imagePullPolicy: IfNotPresent
-      tag: latest
-    command:
-      - python
-      - -m
-      - langflow
-      - run
-      - --host
-      - 0.0.0.0
-      - --backend-only    
-    probe:
-      failureThreshold: 3
-      periodSeconds: 10
-      timeoutSeconds: 5
-      initialDelaySeconds: 5
-    env:
-      - name: LANGFLOW_PORT
-        value: "7860"
-      - name: LANGFLOW_ALEMBIC_LOG_FILE
-        value: "/app/db/alembic.log"
-      - name: LANGFLOW_UPDATE_STARTER_PROJECTS
-        value: "false"
-    nodeSelector: {}
-    tolerations: []
-    affinity: {}
-    podAnnotations:
-      prometheus.io/scrape: "true"
-      prometheus.io/port: 9090
-      prometheus.io/path: "/metrics"
-    securityContext:
-      capabilities:
-        drop:
-          - ALL
-      readOnlyRootFilesystem: true
-      runAsNonRoot: true
-      runAsUser: 1000
-      allowPrivilegeEscalation: false
-      runAsGroup: 1000
-    podSecurityContext:
-      fsGroup: 1000
-      runAsUser: 1000
-      runAsNonRoot: true
-      runAsGroup: 1000
-    volumes:
-      - name: flows
-        emptyDir: {}
-      - name: tmp
-        emptyDir: {}
-      - name: data
-        emptyDir: {}
-      - name: db
-        emptyDir: {}
-    volumeMounts:
-      - name: flows
-        mountPath: /app/flows
-        readOnly: false
-      - name: tmp
-        mountPath: /tmp
-        readOnly: false
-      - name: data
-        mountPath: /app/data
-        readOnly: false
-      - name: db
-        mountPath: /app/db
-        readOnly: false
-    sqlite:
+  ## @param serviceAccount.automountServiceAccountToken Automount service account token for the server service account
+  ##
+  automountServiceAccountToken: false
+  ## @param serviceAccount.annotations Annotations for service account. Evaluated as a template. Only used if `create` is `true`.
+  ##
+  annotations: {}
+  
+## @section Frontend parameters
+##
+frontend:
+  ## @param frontend.enabled Enable frontend
+  ##
+  enabled: true
+  ## @param frontend.replicaCount Number of replicas
+  ##  
+  replicaCount: 1
+  ## @param frontend.updateStrategy.type deployment strategy type
+  ## @param frontend.updateStrategy.rollingUpdate deployment rolling update configuration parameters
+  ## ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+  ##
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate: {} 
+  ## Autoscaling configuration
+  ## ref: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+  ##
+  autoscaling:
+    ## @param frontend.autoscaling.vpa.enabled Enable VPA
+    ## @param frontend.autoscaling.vpa.annotations Annotations for VPA resource
+    ## @param frontend.autoscaling.vpa.controlledResources List of resources that the VPA can control. Defaults to cpu and memory
+    ## @param frontend.autoscaling.vpa.maxAllowed VPA max allowed resources for the pod
+    ## @param frontend.autoscaling.vpa.minAllowed VPA min allowed resources for the pod
+    ##
+    vpa:
       enabled: false
-    # autoLogin: true|false
-    # superuser: <superuser login>
-    # superuserPassword: <superuser password>
-    # secretKey: <encryption key, optional>
-    # newUserIsActive: true|false
-  frontend:
+      annotations: {}
+      controlledResources: []
+      maxAllowed: {}
+      minAllowed: {}
+      ## @param frontend.autoscaling.vpa.updatePolicy.updateMode Autoscaling update policy
+      ## Specifies whether recommended updates are applied when a Pod is started and whether recommended updates are applied during the life of a Pod
+      ## Possible values are "Off", "Initial", "Recreate", and "Auto".
+      ##
+      updatePolicy:
+        updateMode: Auto
+    ## @param frontend.autoscaling.hpa.enabled Enable HPA
+    ## @param frontend.autoscaling.hpa.minReplicas Minimum number of replicas
+    ## @param frontend.autoscaling.hpa.maxReplicas Maximum number of replicas
+    ## @param frontend.autoscaling.hpa.targetCPU Target CPU utilization percentage
+    ## @param frontend.autoscaling.hpa.targetMemory Target Memory utilization percentage
+    ##
+    hpa:
+      enabled: false
+      minReplicas: ""
+      maxReplicas: ""
+      targetCPU: ""
+      targetMemory: ""
+  ## @param frontend.image.registry [default: ""] image registry
+  ## @param frontend.image.repository [default: ""]  image repository
+  ## @skip frontend.image.tag image tag (immutable tags are recommended)
+  ## @param frontend.image.digest image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag
+  ## @param frontend.image.pullPolicy image pull policy
+  ## @param frontend.image.pullSecrets image pull secrets
+  image:
+    registry: docker.io
+    repository: "langflowai/langflow-frontend"
+    tag: "latest"
+    digest: ""
+    ## Specify a imagePullPolicy
+    ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
+    ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
+    ##
+    pullPolicy: IfNotPresent
+    ## Optionally specify an array of imagePullSecrets.
+    ## Secrets must be manually created in the namespace.
+    ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+    ## e.g:
+    ## pullSecrets:
+    ##   - myRegistryKeySecretName
+    ##
+    pullSecrets: []
+  ## @param frontend.automountServiceAccountToken Mount Service Account token in pod
+  ##
+  automountServiceAccountToken: true
+  ## @param frontend.hostAliases pods host aliases
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/add-entries-to-pod-etc-hosts-with-host-aliases/
+  ##
+  hostAliases: []
+  ## @param frontend.podLabels Extra labels
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ##
+  podLabels: {}
+  ## @param frontend.podAnnotations Annotations
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+  ##
+  podAnnotations: {}
+  ## @param deploymentAnnotations Add annotations the deployment
+  ##
+  deploymentAnnotations: {}
+  ## @param frontend.podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+  ##
+  podAffinityPreset: ""
+  ## @param frontend.podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+  ##
+  podAntiAffinityPreset: soft
+  ## Node affinity preset
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity
+  ##
+  nodeAffinityPreset:
+    ## @param frontend.nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+    ##
+    type: ""
+    ## @param frontend.nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set
+    ##
+    key: ""
+    ## @param frontend.nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set
+    ## E.g.
+    ## values:
+    ##   - e2e-az1
+    ##   - e2e-az2
+    ##
+    values: []
+  ## @param frontend.affinity Affinity pods assignment
+  ## ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity
+  ## NOTE: `podAffinityPreset`, `podAntiAffinityPreset`, and `nodeAffinityPreset` will be ignored when it's set
+  ##
+  affinity: {}
+  ## @param frontend.nodeSelector Node labels for pods assignment
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
+  ##
+  nodeSelector: {}
+  ## @param frontend.tolerations Tolerations for pods assignment
+  ## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
+  ##
+  tolerations: []
+  ## @param frontend.priorityClassName pods' priorityClassName
+  ##
+  priorityClassName: ""
+  ## @param frontend.schedulerName Name of the k8s scheduler (other than default)
+  ## ref: https://kubernetes.io/docs/tasks/administer-cluster/configure-multiple-schedulers/
+  ##
+  schedulerName: ""
+  ## @param frontend.topologySpreadConstraints Topology Spread Constraints for pod assignment
+  ## https://kubernetes.io/docs/concepts/workloads/pods/pod-topology-spread-constraints/
+  ## The value is evaluated as a template
+  ##
+  topologySpreadConstraints: []
+  ## @param frontend.lifecycleHooks for the container(s) to automate configuration before or after startup
+  ##
+  lifecycleHooks: {}
+  ## Limits the number of pods of the replicated application that are down simultaneously from voluntary disruptions
+  ## ref: https://kubernetes.io/docs/concepts/workloads/pods/disruptions
+  ## e.g:
+  ## podDisruptionBudget:
+  ##   minAvailable: 1
+  ##   maxUnavailable: 1
+  ## @param frontend.pdb.create Enable a Pod Disruption Budget creation
+  ## @param frontend.pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+  ## @param frontend.pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.
+  ##
+  pdb:
+    create: false
+    minAvailable: ""
+    maxUnavailable: ""
+  ## Configure Pods Security Context
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+  ## @param frontend.podSecurityContext.runAsUser Define user ID to run the container as (non-root recommended)
+  ## @param frontend.podSecurityContext.runAsGroup Define group ID to run the container as
+  ## @param frontend.podSecurityContext.runAsNonRoot Enforce running the pod as a non-root user
+  ## @param frontend.podSecurityContext.fsGroup Set filesystem group ownership for mounted volumes
+  ## @param frontend.podSecurityContext.fsGroupChangePolicy Define policy for changing fsGroup (Always, OnRootMismatch)
+  ## @param frontend.podSecurityContext.sysctls Define kernel settings using the sysctl interface (e.g., net.ipv4.tcp_keepalive_time)
+  ## @param frontend.podSecurityContext.supplementalGroups Specify additional filesystem groups for the pod
+  ## @param frontend.podSecurityContext.seccompProfile Define the seccomp profile type for the pod (e.g., RuntimeDefault, Unconfined)
+  ## @param frontend.podSecurityContext.seLinuxOptions Define SELinux context options (only applicable on SELinux-enabled nodes)
+  ## @param frontend.podSecurityContext.capabilities.drop Drop Linux capabilities for added security
+  ## @param frontend.podSecurityContext.allowPrivilegeEscalation Prevent privilege escalation (e.g., setuid binaries)
+  ## @param frontend.podSecurityContext.readOnlyRootFilesystem Set root filesystem to read-only for security
+  ##
+  podSecurityContext:
     enabled: true
-    replicaCount: 1
-    service:
-      type: ClusterIP
-      port: 8080
-    image:
-      repository: langflowai/langflow-frontend
-      imagePullPolicy: IfNotPresent
-      tag: latest
-    probe:
-      failureThreshold: 3
-      periodSeconds: 10
-      timeoutSeconds: 5
-      initialDelaySeconds: 5
-    nodeSelector: {}
-    tolerations: []
-    affinity: {}
-    podAnnotations: {}
-    volumes:
-      - name: tmp
-        emptyDir: {}
-    volumeMounts:
-      - name: tmp
-        mountPath: /tmp
-        readOnly: false
-secretProvider:
-  enabled: false
-postgresql:
-  enabled: false
+    runAsUser: 1000                 # Run as non-root user (avoid running as root)
+    runAsGroup: 1000                # Group ID for process
+    runAsNonRoot: true              # Enforce non-root execution
+    fsGroup: 1000                   # Assign filesystem group for shared volumes
+    fsGroupChangePolicy: Always     # Ensure fsGroup is always applied
+    sysctls: []                     # No kernel parameter modifications by default
+    supplementalGroups: []          # No additional filesystem groups by default
+    seccompProfile:
+      type: RuntimeDefault          # Use Kubernetes' default seccomp profile (sandboxed)
+    seLinuxOptions: {}      
+    capabilities:
+      drop:
+        - ALL                       # Drop all Linux capabilities for security
+    allowPrivilegeEscalation: false # Prevent privilege escalation
+    readOnlyRootFilesystem: true    # Make the container filesystem read-only
+  ## Configure Container Security Context
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+  ## @param frontend.containerSecurityContext.enabled Enabled containers' Security Context
+  ## @param frontend.containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+  ## @param frontend.containerSecurityContext.runAsUser Set containers' Security Context runAsUser
+  ## @param frontend.containerSecurityContext.runAsGroup Set containers' Security Context runAsGroup
+  ## @param frontend.containerSecurityContext.runAsNonRoot Set container's Security Context runAsNonRoot
+  ## @param frontend.containerSecurityContext.privileged Set container's Security Context privileged
+  ## @param frontend.containerSecurityContext.readOnlyRootFilesystem Set container's Security Context readOnlyRootFilesystem
+  ## @param frontend.containerSecurityContext.allowPrivilegeEscalation Set container's Security Context allowPrivilegeEscalation
+  ## @param frontend.containerSecurityContext.capabilities.drop List of capabilities to be dropped
+  ## @param frontend.containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+  ##
+  containerSecurityContext:
+    enabled: true
+    seLinuxOptions: {}
+    runAsUser: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    privileged: false
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: "RuntimeDefault"
+  ## @param initContainers Add additional init containers to the pod(s)
+  ## ref: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
+  ## e.g:
+  ## initContainers:
+  ##  - name: your-image-name
+  ##    image: your-image
+  ##    imagePullPolicy: Always
+  ##    command: ['sh', '-c', 'echo "hello world"']
+  ##
+  initContainers: []
+  ## @param dnsPolicy Pod DNS policy. Valid values are 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'.
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy
+  ##
+  dnsPolicy: ""
+  ## @param dnsConfig Pod DNS configuration.
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-dns-config
+  ## e.g:
+  ## dnsConfig:
+  ##   nameservers:
+  ##   - 8.8.8.8
+  ##   - 8.8.4.4
+  ##   options:
+  ##   - name: ndots
+  ##     value: "2"
+  ##   searches:
+  ##   - example.com
+  ##
+  dnsConfig: {}
+  ## @param frontend.extraEnvVars Array with extra environment variables
+  ##
+  extraEnvVars: []
+  ## @param frontend.extraEnvVarsCM ConfigMap containing extra environment variables
+  ##
+  extraEnvVarsCM: ""
+  ## @param frontend.extraEnvVarsSecret Secret containing extra environment variables (in case of sensitive data)
+  ##
+  extraEnvVarsSecret: ""
+  ## @param frontend.extraEnvVarsSecrets List of secrets with extra environment variables
+  ##
+  extraEnvVarsSecrets: []
+  ## resource requests and limits
+  ## ref: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
+  ## @param frontend.resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set (resources is recommended for production).
+  ##
+  resourcesPreset: "nano"
+  ## @param frontend.resources Set container requests and limits for different resources like CPU or memory (essential for production workloads)
+  ## Example:
+  ## resources:
+  ##   requests:
+  ##     cpu: 2
+  ##     memory: 512Mi
+  ##   limits:
+  ##     cpu: 3
+  ##     memory: 1024Mi
+  ##
+  resources: {}
+  ## @param frontend.containerPorts.http HTTP container port
+  ##
+  containerPorts:
+    http: 8080
+  ## @param frontend.extraContainerPorts Array of additional container ports for the container
+  ## e.g:
+  ## extraContainerPorts:
+  ##   - name: metrics
+  ##     containerPort: 9100
+  ##
+  extraContainerPorts: []
+  ## Configure extra options for containers' startup, liveness and readiness probes
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
+  ## @param frontend.startupProbe.enabled Enable startupProbe
+  ## @param frontend.startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+  ## @param frontend.startupProbe.periodSeconds Period seconds for startupProbe
+  ## @param frontend.startupProbe.timeoutSeconds Timeout seconds for startupProbe
+  ## @param frontend.startupProbe.failureThreshold Failure threshold for startupProbe
+  ## @param frontend.startupProbe.successThreshold Success threshold for startupProbe
+  ##
+  startupProbe:
+    enabled: true
+    initialDelaySeconds: 0 # Start checking immediately
+    periodSeconds: 5       # Check every 5 seconds
+    timeoutSeconds: 1      # Timeout if no response in 1 second
+    failureThreshold: 12   # Allow up to 60s (12 * 5s) before failing
+    successThreshold: 1    # Only needs to succeed once
+  ## @param frontend.livenessProbe.enabled Enable livenessProbe
+  ## @param frontend.livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+  ## @param frontend.livenessProbe.periodSeconds Period seconds for livenessProbe
+  ## @param frontend.livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+  ## @param frontend.livenessProbe.failureThreshold Failure threshold for livenessProbe
+  ## @param frontend.livenessProbe.successThreshold Success threshold for livenessProbe
+  ##
+  livenessProbe:
+    enabled: true
+    initialDelaySeconds: 10 # Wait 10s before starting
+    periodSeconds: 10       # Check every 10 seconds
+    timeoutSeconds: 2       # Timeout if no response in 2 seconds
+    failureThreshold: 3     # Restart after 3 failures (30s total)
+    successThreshold: 1     # Only needs to succeed once
+  ## @param frontend.readinessProbe.enabled Enable readinessProbe
+  ## @param frontend.readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+  ## @param frontend.readinessProbe.periodSeconds Period seconds for readinessProbe
+  ## @param frontend.readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+  ## @param frontend.readinessProbe.failureThreshold Failure threshold for readinessProbe
+  ## @param frontend.readinessProbe.successThreshold Success threshold for readinessProbe
+  ##
+  readinessProbe:
+    enabled: true
+    initialDelaySeconds: 5 # Start checking after 5s
+    periodSeconds: 5       # Check every 5 seconds
+    timeoutSeconds: 1      # Timeout if no response in 1 second
+    failureThreshold: 3    # Mark as "Not Ready" after 3 failures (15s total)
+    successThreshold: 1    # Only needs to succeed once
+  ## @param frontend.customStartupProbe Custom startupProbe that overrides the default one
+  ##
+  customStartupProbe: {}
+  ## @param frontend.customLivenessProbe Custom livenessProbe that overrides the default one
+  ##
+  customLivenessProbe: {}
+  ## @param frontend.customReadinessProbe Custom readinessProbe that overrides the default one
+  ##
+  customReadinessProbe: {}
+  ## @param frontend.extraVolumes Optionally specify extra list of additional volumes for the OAuth2 Proxy pod(s)
+  ##
+  extraVolumes: []
+  ## @param frontend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the OAuth2 Proxy container(s)
+  ##
+  extraVolumeMounts: []
+  ## Web Network Policies
+  ## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+  ##
+  networkPolicy:
+    ## @param frontend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
+    ##
+    enabled: false
+    ## @param frontend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
+    ## e.g:
+    ## extraIngress:
+    ##   - ports:
+    ##       - port: 1234
+    ##     from:
+    ##       - podSelector:
+    ##           - matchLabels:
+    ##               - role: frontend
+    ##       - podSelector:
+    ##           - matchExpressions:
+    ##               - key: role
+    ##                 operator: In
+    ##                 values:
+    ##                   - frontend
+    extraIngress: []
+    ## @param frontend.networkPolicy.extraEgress [array] Add extra ingress rules to the NetworkPolicy
+    ## e.g:
+    ## extraEgress:
+    ##   - ports:
+    ##       - port: 1234
+    ##     to:
+    ##       - podSelector:
+    ##           - matchLabels:
+    ##               - role: frontend
+    ##       - podSelector:
+    ##           - matchExpressions:
+    ##               - key: role
+    ##                 operator: In
+    ##                 values:
+    ##                   - frontend
+    ##
+    extraEgress: []
+  ## Frontend service parameters
+  ##
+  service:
+    ## @param frontend.service.type service type
+    ##
+    type: ClusterIP
+    ## @param frontend.service.ports.http service HTTP port
+    ##
+    port: 8080
+    ## Node ports to expose
+    ## @param frontend.service.nodePorts.http Node port for HTTP
+    ## NOTE: choose port between <30000-32767>
+    ##
+    nodePorts:
+      http: ""
+    ## @param frontend.service.sessionAffinity Control where client requests go, to the same pod or round-robin
+    ## Values: ClientIP or None
+    ## ref: https://kubernetes.io/docs/concepts/services-networking/service/
+    ##
+    sessionAffinity: None
+    ## @param frontend.service.sessionAffinityConfig Additional settings for the sessionAffinity
+    ## sessionAffinityConfig:
+    ##   clientIP:
+    ##     timeoutSeconds: 300
+    ##
+    sessionAffinityConfig: {}
+    ## @param frontend.service.clusterIP service Cluster IP
+    ## e.g.:
+    ## clusterIP: None
+    ##
+    clusterIP: ""
+    ## @param frontend.service.loadBalancerIP service Load Balancer IP
+    ## ref: https://kubernetes.io/docs/concepts/services-networking/service/#type-loadbalancer
+    ##
+    loadBalancerIP: ""
+    ## @param frontend.service.loadBalancerSourceRanges service Load Balancer sources
+    ## ref: https://kubernetes.io/docs/tasks/access-application-cluster/configure-cloud-provider-firewall/#restrict-access-for-loadbalancer-service
+    ## e.g:
+    ## loadBalancerSourceRanges:
+    ##   - 10.10.10.0/24
+    ##
+    loadBalancerSourceRanges: []
+    ## @param frontend.service.externalTrafficPolicy service external traffic policy
+    ## ref https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip
+    ##
+    externalTrafficPolicy: Cluster
+    ## @param frontend.service.annotations Additional custom annotations for service
+    ##
+    annotations: {}
+    ## @param frontend.service.extraPorts Extra port to expose on service
+    ##
+    extraPorts: []
+
+## @section Backend parameters
+##
+backend:
+  ## @param backend.enabled Enable backend
+  ##
+  enabled: true
+  ## @param backend.replicaCount Number of replicas
+  ##  
+  replicaCount: 1
+  ## @param backend.podLabels Extra labels
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ##
+  podLabels: {}
+  ## @param backend.podAnnotations Annotations
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+  ##
+  podAnnotations: {}   
+  ## @param backend.statefulAnnotations Add annotations the StatefulSet
+  ##
+  statefulAnnotations: {}
+  ## @param backend.command Override default container command (useful when using custom images)
+  ##
+  command:
+    - python
+    - -m
+    - langflow
+    - run
+    - --host
+    - 0.0.0.0
+    - --backend-only
+  ## @param backend.args Override default container args (useful when using custom images)
+  ##
+  args: []
+  ## @param backend.extraEnvVars Array with extra environment variables to add pods
+  ##
+  extraEnvVars: []
+  ## @param backend.extraEnvVarsCM ConfigMap containing extra environment variables for pods
+  ##
+  extraEnvVarsCM: ""
+  ## @param backend.extraEnvVarsSecret Secret containing extra environment variables (in case of sensitive data) for pods
+  ##
+  extraEnvVarsSecret: ""
+  ## @param backend.extraEnvVarsSecrets List of secrets with extra environment variables for pods
+  ##
+  extraEnvVarsSecrets: []
+  ## @param backend.containerPorts.http HTTP container port
+  ##
+  containerPorts:
+    http: 7860
+  ## @param backend.extraContainerPorts Array of additional container ports for the container
+  ## e.g:
+  ## extraContainerPorts:
+  ##   - name: metrics
+  ##     containerPort: 9100
+  ##
+  extraContainerPorts: []
+  ## Configure extra options for containers' liveness, readiness and startup probes
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes
+  ## @param backend.livenessProbe.enabled Enable livenessProbe on containers
+  ## @param backend.livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+  ## @param backend.livenessProbe.periodSeconds Period seconds for livenessProbe
+  ## @param backend.livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+  ## @param backend.livenessProbe.failureThreshold Failure threshold for livenessProbe
+  ## @param backend.livenessProbe.successThreshold Success threshold for livenessProbe
+  ##
+  livenessProbe:
+    enabled: true
+    initialDelaySeconds: 60 # Allow server time to initialize
+    periodSeconds: 20       # Check every 20 seconds
+    timeoutSeconds: 3       # Fail if server doesn’t respond in 3 seconds
+    failureThreshold: 3     # Restart container if it fails 3 consecutive times
+    successThreshold: 1     # Only needs to succeed once
+  ## @param backend.readinessProbe.enabled Enable readinessProbe on containers
+  ## @param backend.readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+  ## @param backend.readinessProbe.periodSeconds Period seconds for readinessProbe
+  ## @param backend.readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+  ## @param backend.readinessProbe.failureThreshold Failure threshold for readinessProbe
+  ## @param backend.readinessProbe.successThreshold Success threshold for readinessProbe
+  ##
+  readinessProbe:
+    enabled: true
+    initialDelaySeconds: 20 # Allow server to finish warmup
+    periodSeconds: 5        # Check every 5 seconds
+    timeoutSeconds: 3       # Fail if server doesn’t respond in 3 seconds
+    failureThreshold: 3     # Mark pod as "Not Ready" if it fails 3 times
+    successThreshold: 1     # Only needs to succeed once
+  ## @param backend.startupProbe.enabled Enable startupProbe on containers
+  ## @param backend.startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+  ## @param backend.startupProbe.periodSeconds Period seconds for startupProbe
+  ## @param backend.startupProbe.timeoutSeconds Timeout seconds for startupProbe
+  ## @param backend.startupProbe.failureThreshold Failure threshold for startupProbe
+  ## @param backend.startupProbe.successThreshold Success threshold for startupProbe
+  ##
+  startupProbe:
+    enabled: true
+    initialDelaySeconds: 0 # Start checking immediately
+    periodSeconds: 5       # Check every 5 seconds
+    timeoutSeconds: 1      # Fail if no response within 1 second
+    failureThreshold: 20   # Allow up to 100 seconds (20 * 5s) for it to start
+    successThreshold: 1    # Only needs to succeed once
+  ## @param backend.customLivenessProbe Custom livenessProbe that overrides the default one
+  ##
+  customLivenessProbe: {}
+  ## @param backend.customReadinessProbe Custom readinessProbe that overrides the default one
+  ##
+  customReadinessProbe: {}
+  ## @param backend.customStartupProbe Custom startupProbe that overrides the default one
+  ##
+  customStartupProbe: {}
+  ## resource requests and limits
+  ## ref: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
+  ## @param backend.resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if backend.resources is set (backend.resources is recommended for production).
+  ## More information: https://github.com/bitnami/charts/blob/main/bitnami/common/templates/_resources.tpl#L15
+  ##
+  resourcesPreset: "micro"
+  ## @param backend.resources Set container requests and limits for different resources like CPU or memory (essential for production workloads)
+  ## Example:
+  ## resources:
+  ##   requests:
+  ##     cpu: 2
+  ##     memory: 512Mi
+  ##   limits:
+  ##     cpu: 3
+  ##     memory: 1024Mi
+  ##
+  resources: {}  
+  ## Configure pod-level Security Context
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+  ##
+  ## @param backend.podSecurityContext.enabled Enable pods' Security Context
+  ## @param backend.podSecurityContext.runAsUser Define user ID to run the container as (non-root recommended)
+  ## @param backend.podSecurityContext.runAsGroup Define group ID to run the container as
+  ## @param backend.podSecurityContext.runAsNonRoot Enforce running the pod as a non-root user
+  ## @param backend.podSecurityContext.fsGroup Set filesystem group ownership for mounted volumes
+  ## @param backend.podSecurityContext.fsGroupChangePolicy Define policy for changing fsGroup (Always, OnRootMismatch)
+  ## @param backend.podSecurityContext.sysctls Define kernel settings using the sysctl interface (e.g., net.ipv4.tcp_keepalive_time)
+  ## @param backend.podSecurityContext.supplementalGroups Specify additional filesystem groups for the pod
+  ## @param backend.podSecurityContext.seccompProfile Define the seccomp profile type for the pod (e.g., RuntimeDefault, Unconfined)
+  ## @param backend.podSecurityContext.seLinuxOptions Define SELinux context options (only applicable on SELinux-enabled nodes)
+  ## @param backend.podSecurityContext.capabilities.drop Drop Linux capabilities for added security
+  ## @param backend.podSecurityContext.allowPrivilegeEscalation Prevent privilege escalation (e.g., setuid binaries)
+  ## @param backend.podSecurityContext.readOnlyRootFilesystem Set root filesystem to read-only for security
+  ##
+  podSecurityContext:
+    enabled: true
+    runAsUser: 1000                 # Run as non-root user (avoid running as root)
+    runAsGroup: 1000                # Group ID for process
+    runAsNonRoot: true              # Enforce non-root execution
+    fsGroup: 1000                   # Assign filesystem group for shared volumes
+    fsGroupChangePolicy: Always     # Ensure fsGroup is always applied
+    sysctls: []                     # No kernel parameter modifications by default
+    supplementalGroups: []          # No additional filesystem groups by default
+    seccompProfile:
+      type: RuntimeDefault          # Use Kubernetes' default seccomp profile (sandboxed)
+    seLinuxOptions: {}      
+    capabilities:
+      drop:
+        - ALL                       # Drop all Linux capabilities for security
+    allowPrivilegeEscalation: false # Prevent privilege escalation
+    readOnlyRootFilesystem: true    # Make the container filesystem read-only
+  ## Configure containers (only main one) Security Context
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
+  ## @param backend.containerSecurityContext.enabled Enabled containers' Security Context
+  ## @param backend.containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+  ## @param backend.containerSecurityContext.runAsUser Set containers' Security Context runAsUser
+  ## @param backend.containerSecurityContext.runAsGroup Set containers' Security Context runAsGroup
+  ## @param backend.containerSecurityContext.runAsNonRoot Set worker containers' Security Context runAsNonRoot
+  ## @param backend.containerSecurityContext.privileged Set worker container's Security Context privileged
+  ## @param backend.containerSecurityContext.allowPrivilegeEscalation Set worker container's Security Context allowPrivilegeEscalation
+  ## @param backend.containerSecurityContext.readOnlyRootFilesystem Set worker container's Security Context readOnlyRootFilesystem
+  ## @param backend.containerSecurityContext.capabilities.drop List of capabilities to be dropped
+  ## @param backend.containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+  ##
+  containerSecurityContext:
+    enabled: true
+    seLinuxOptions: {}
+    runAsUser: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: "RuntimeDefault"
+  ## @param backend.lifecycleHooks for the container(s) to automate configuration before or after startup
+  ##
+  lifecycleHooks: {}
+  ## @param backend.automountServiceAccountToken Mount Service Account token in pod
+  ##
+  automountServiceAccountToken: true
+  ## @param backend.hostAliases Deployment pod host aliases
+  ## https://kubernetes.io/docs/concepts/services-networking/add-entries-to-pod-etc-hosts-with-host-aliases/
+  ##
+  hostAliases: []
+  ## @param backend.affinity Affinity for pods assignment (evaluated as a template)
+  ## Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity
+  ## Note: `backend.podAffinityPreset`, `backend.podAntiAffinityPreset`, and `backend.nodeAffinityPreset` will be ignored when it's set
+  ##
+  affinity: {}
+  ## Node affinity preset
+  ## Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity
+  ## @param backend.nodeAffinityPreset.key Node label key to match. Ignored if `backend.affinity` is set.
+  ## @param backend.nodeAffinityPreset.type Node affinity preset type. Ignored if `backend.affinity` is set. Allowed values: `soft` or `hard`
+  ## @param backend.nodeAffinityPreset.values Node label values to match. Ignored if `backend.affinity` is set.
+  ##
+  nodeAffinityPreset:
+    ## e.g:
+    ## key: "kubernetes.io/e2e-az-name"
+    ##
+    key: ""
+    type: ""
+    ## e.g:
+    ## values:
+    ##   - e2e-az1
+    ##   - e2e-az2
+    ##
+    values: []
+  ## @param backend.nodeSelector Node labels for pods assignment
+  ## Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
+  ##
+  nodeSelector: {}
+  ## @param backend.podAffinityPreset Pod affinity preset. Ignored if `backend.affinity` is set. Allowed values: `soft` or `hard`.
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+  ##
+  podAffinityPreset: ""
+  ## @param backend.podAntiAffinityPreset Pod anti-affinity preset. Ignored if `backend.affinity` is set. Allowed values: `soft` or `hard`.
+  ## Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+  ##
+  podAntiAffinityPreset: soft
+  ## @param backend.tolerations Tolerations for pods assignment
+  ## Ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
+  ##
+  tolerations: []
+  ## @param backend.topologySpreadConstraints Topology Spread Constraints for pod assignment spread across your cluster among failure-domains. Evaluated as a template
+  ## Ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-topology-spread-constraints/#spread-constraints-for-pods
+  ##
+  topologySpreadConstraints: []
+  ## @param backend.priorityClassName Priority Class Name
+  ## ref: https://kubernetes.io/docs/concepts/configuration/pod-priority-preemption/#priorityclass
+  ##
+  priorityClassName: ""
+  ## @param backend.schedulerName Use an alternate scheduler, e.g. "stork".
+  ## ref: https://kubernetes.io/docs/tasks/administer-cluster/configure-multiple-schedulers/
+  ##
+  schedulerName: ""
+  ## @param backend.terminationGracePeriodSeconds Seconds pod needs to terminate gracefully
+  ## ref: https://kubernetes.io/docs/concepts/workloads/pods/pod/#termination-of-pods
+  ##
+  terminationGracePeriodSeconds: ""
+  ## @param backend.podManagementPolicy Pod management policy for the worker statefulset
+  ## ref: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#pod-management-policies
+  ##
+  podManagementPolicy: OrderedReady
+  ## @param backend.updateStrategy.type statefulset strategy type
+  ## @param backend.updateStrategy.rollingUpdate statefulset rolling update configuration parameters
+  ## ref: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#update-strategies
+  ##
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate: {}
+  ## @param backend.initContainers Add additional init containers to the pods
+  ## Example:
+  ## initContainers:
+  ##   - name: your-image-name
+  ##     image: your-image
+  ##     imagePullPolicy: Always
+  ##     ports:
+  ##       - name: port-name
+  ##         containerPort: 1234
+  ##
+  initContainers: []
+  ## @param backend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the pods
+  ##
+  extraVolumeMounts: []
+  ## @param backend.extraVolumes Optionally specify extra list of additional volumes for the pods
+  ##
+  extraVolumes: []
+  ## @param backend.extraVolumeClaimTemplates Optionally specify extra list of volumesClaimTemplates for the statefulset
+  ##
+  extraVolumeClaimTemplates: []
+  ## Pod Disruption Budget
+  ## ref: https://kubernetes.io/docs/concepts/workloads/pods/disruptions/
+  ## @param backend.pdb.create Deploy a pdb object for the pods
+  ## @param backend.pdb.minAvailable Maximum number/percentage of unavailable replicas
+  ## @param backend.pdb.maxUnavailable Maximum number/percentage of unavailable replicas
+  ##
+  pdb:
+    create: false
+    minAvailable: ""
+    maxUnavailable: ""
+  ## Autoscaling configuration
+  ## ref: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+  ##
+  autoscaling:
+    ## @param backend.autoscaling.vpa.enabled Enable VPA
+    ## @param backend.autoscaling.vpa.annotations Annotations for VPA resource
+    ## @param backend.autoscaling.vpa.controlledResources List of resources that the VPA can control. Defaults to cpu and memory
+    ## @param backend.autoscaling.vpa.maxAllowed VPA max allowed resources for the pod
+    ## @param backend.autoscaling.vpa.minAllowed VPA min allowed resources for the pod
+    ##
+    vpa:
+      enabled: false
+      annotations: {}
+      controlledResources: []
+      maxAllowed: {}
+      minAllowed: {}
+      ## @param backend.autoscaling.vpa.updatePolicy.updateMode Autoscaling update policy
+      ## Specifies whether recommended updates are applied when a Pod is started and whether recommended updates are applied during the life of a Pod
+      ## Possible values are "Off", "Initial", "Recreate", and "Auto".
+      ##
+      updatePolicy:
+        updateMode: Auto
+    ## @param backend.autoscaling.hpa.enabled Enable HPA
+    ## @param backend.autoscaling.hpa.minReplicas Minimum number of replicas
+    ## @param backend.autoscaling.hpa.maxReplicas Maximum number of replicas
+    ## @param backend.autoscaling.hpa.targetCPU Target CPU utilization percentage
+    ## @param backend.autoscaling.hpa.targetMemory Target Memory utilization percentage
+    ##
+    hpa:
+      enabled: false
+      minReplicas: 1
+      maxReplicas: 3
+      targetCPU: 80
+      targetMemory: 80
+  ## Worker Network Policies
+  ## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+  ##
+  networkPolicy:
+    ## @param backend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
+    ##
+    enabled: false    
+    ## @param backend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
+    ## e.g:
+    ## extraIngress:
+    ##   - ports:
+    ##       - port: 1234
+    ##     from:
+    ##       - podSelector:
+    ##           - matchLabels:
+    ##               - role: frontend
+    ##       - podSelector:
+    ##           - matchExpressions:
+    ##               - key: role
+    ##                 operator: In
+    ##                 values:
+    ##                   - frontend
+    extraIngress: []
+    ## @param backend.networkPolicy.extraEgress [array] Add extra ingress rules to the NetworkPolicy
+    ## e.g:
+    ## extraEgress:
+    ##   - ports:
+    ##       - port: 1234
+    ##     to:
+    ##       - podSelector:
+    ##           - matchLabels:
+    ##               - role: frontend
+    ##       - podSelector:
+    ##           - matchExpressions:
+    ##               - key: role
+    ##                 operator: In
+    ##                 values:
+    ##                   - frontend
+    ##
+    extraEgress: []
+  ## @param backend.image.registry [default: ""] image registry
+  ## @param backend.image.repository [default: ""]  image repository
+  ## @skip backend.image.tag image tag (immutable tags are recommended)
+  ## @param backend.image.digest image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag
+  ## @param backend.image.pullPolicy image pull policy
+  ## @param backend.image.pullSecrets image pull secrets
+  image:
+    registry: docker.io
+    repository: "langflowai/langflow"
+    tag: "latest"
+    digest: ""
+    ## Specify a imagePullPolicy
+    ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
+    ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
+    ##
+    pullPolicy: IfNotPresent
+    ## Optionally specify an array of imagePullSecrets.
+    ## Secrets must be manually created in the namespace.
+    ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+    ## e.g:
+    ## pullSecrets:
+    ##   - myRegistryKeySecretName
+    ##
+    pullSecrets: []
+  ## Backend service parameters
+  ##
+  service:
+    ## @param backend.service.type service type
+    ##
+    type: ClusterIP
+    ## @param backend.service.ports.http service HTTP port
+    ##
+    port: 7860
+    ## Node ports to expose
+    ## @param backend.service.nodePorts.http Node port for HTTP
+    ## NOTE: choose port between <30000-32767>
+    ##
+    nodePorts:
+      http: ""
+    ## @param backend.service.sessionAffinity Control where client requests go, to the same pod or round-robin
+    ## Values: ClientIP or None
+    ## ref: https://kubernetes.io/docs/concepts/services-networking/service/
+    ##
+    sessionAffinity: None
+    ## @param backend.service.sessionAffinityConfig Additional settings for the sessionAffinity
+    ## sessionAffinityConfig:
+    ##   clientIP:
+    ##     timeoutSeconds: 300
+    ##
+    sessionAffinityConfig: {}
+    ## @param backend.service.clusterIP service Cluster IP
+    ## e.g.:
+    ## clusterIP: None
+    ##
+    clusterIP: ""
+    ## @param backend.service.loadBalancerIP service Load Balancer IP
+    ## ref: https://kubernetes.io/docs/concepts/services-networking/service/#type-loadbalancer
+    ##
+    loadBalancerIP: ""
+    ## @param backend.service.loadBalancerSourceRanges service Load Balancer sources
+    ## ref: https://kubernetes.io/docs/tasks/access-application-cluster/configure-cloud-provider-firewall/#restrict-access-for-loadbalancer-service
+    ## e.g:
+    ## loadBalancerSourceRanges:
+    ##   - 10.10.10.0/24
+    ##
+    loadBalancerSourceRanges: []
+    ## @param backend.service.externalTrafficPolicy service external traffic policy
+    ## ref https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip
+    ##
+    externalTrafficPolicy: Cluster
+    ## @param backend.service.annotations Additional custom annotations for service
+    ##
+    annotations: {}
+    ## @param backend.service.extraPorts Extra port to expose on service
+    ##
+    extraPorts: []
+  ## @param backend.numWorkers Number of worker processes.
+  ##
+  numWorkers: 1
+  ## @param backend.logLevel Log level. Options: critical, debug, info, warning, error
+  ##
+  logLevel: info
+  ## External Database Configuration
+  ## Define external database settings, including credentials, connection type, and TLS support.
+  ##
+  ## @param backend.externalDatabase.enabled Enable external database connection (true/false). If false, an in-cluster database will be used.
+  ## @param backend.externalDatabase.type Database type (Supported: "postgresql", "mysql"). Determines how the connection string is formed.
+  ## @param backend.externalDatabase.secretName Name of the Kubernetes Secret containing database credentials.
+  ## @param backend.externalDatabase.secretHostKey Key inside the Secret that stores the database host.
+  ## @param backend.externalDatabase.secretPortKey Key inside the Secret that stores the database port.
+  ## @param backend.externalDatabase.secretUserKey Key inside the Secret that stores the database username.
+  ## @param backend.externalDatabase.secretDatabaseKey Key inside the Secret that stores the database name.
+  ## @param backend.externalDatabase.secretPasswordKey Key inside the Secret that stores the database password.
+  ## @param backend.externalDatabase.tlsSecretName Name of the Kubernetes Secret containing TLS certificates (only required if TLS is enabled).
+  ## @param backend.externalDatabase.tlsEnabled Enable TLS for the database connection (true/false). If true, PostgreSQL will use "sslmode=require", and MySQL will use "ssl_ca".
+  ##
+  externalDatabase:
+    enabled: true                          # Set to false to use an in-cluster database
+    type: "postgresql"                     # Options: "postgresql" or "mysql"
+    secretName: "db-credentials"           # Name of the secret storing database credentials
+    secretHostKey: "host"                  # Secret key for database host
+    secretPortKey: "port"                  # Secret key for database port
+    secretUserKey: "username"              # Secret key for database username
+    secretDatabaseKey: "database"          # Secret key for database name
+    secretPasswordKey: "password"          # Secret key for database password
+    tlsSecretName: "db-certificates"       # Name of the secret storing TLS certificates
+    tlsEnabled: false                      # Enable TLS (true/false)
+
+  # @section Metrics
+  metrics:
+    ## @param metrics.enabled Whether or not to expose metrics
+    ##
+    enabled: true
+    ## Prometheus Operator PodMonitor configuration
+    ##
+    podMonitor:
+      ## @param metrics.podMonitor.enabled if `true`, creates a Prometheus Operator ServiceMonitor (requires `metrics.enabled` to be `true`)
+      ##
+      enabled: true
+      ## @param metrics.podMonitor.port Port on which to collect metrics
+      ##
+      port: 9090
+      ## @param metrics.podMonitor.path Path on which to collect metrics
+      ##
+      path: "/metrics"
+      ## @param metrics.podMonitor.namespace Namespace in which Prometheus is running
+      ##
+      namespace: ""
+      ## @param metrics.podMonitor.interval Interval at which metrics should be scraped
+      ## ref: https://github.com/coreos/prometheus-operator/blob/master/Documentation/api.md#endpoint
+      ##
+      interval: ""
+      ## @param metrics.podMonitor.scrapeTimeout Timeout after which the scrape is ended
+      ## ref: https://github.com/coreos/prometheus-operator/blob/master/Documentation/api.md#endpoint
+      ##
+      scrapeTimeout: ""
+      ## @param metrics.podMonitor.labels Additional labels that can be used so PodMonitor will be discovered by Prometheus
+      ##
+      labels: {}
+      ## @param metrics.podMonitor.relabelings RelabelConfigs to apply to samples before scraping
+      ##
+      relabelings: []
+      ## @param metrics.podMonitor.metricRelabelings MetricRelabelConfigs to apply to samples before ingestion
+      ##
+      metricRelabelings: []
+      ## @param metrics.podMonitor.honorLabels Specify honorLabels parameter to add the scrape endpoint
+      ##
+      honorLabels: false
+      ## @param metrics.podMonitor.jobLabel The name of the label on the target service to use as the job name in prometheus.
+      ##
+      jobLabel: ""
