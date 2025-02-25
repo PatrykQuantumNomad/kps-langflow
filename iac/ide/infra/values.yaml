@@ -752,10 +752,19 @@ backend:
   extraVolumeMounts:
   - name: tmp
     mountPath: /tmp
+  - name: data
+    mountPath: /app/data
+  - name: flows
+    mountPath: /app/flows
+  
   ## @param backend.extraVolumes Optionally specify extra list of additional volumes for the pods
   ##
   extraVolumes:
   - name: tmp
+    emptyDir: {}    
+  - name: data
+    emptyDir: {}    
+  - name: flows
     emptyDir: {}
   ## @param backend.extraVolumeClaimTemplates Optionally specify extra list of volumesClaimTemplates for the statefulset
   ##
