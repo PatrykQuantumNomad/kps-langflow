@@ -380,11 +380,19 @@ frontend:
   extraVolumes:
   - name: tmp
     emptyDir: {}
+  - name: nginx-cache
+    emptyDir: {}
   ## @param frontend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the OAuth2 Proxy container(s)
   ##
   extraVolumeMounts:
   - name: tmp
     mountPath: /tmp
+    readOnly: false
+  - name: nginx-cache
+    mountPath: /var/cache/nginx
+    readOnly: false
+  - name: nginx-cache
+    mountPath: /var/run
     readOnly: false
   ## Web Network Policies
   ## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
