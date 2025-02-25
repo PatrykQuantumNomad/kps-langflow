@@ -20,6 +20,7 @@
 | data\_prom\_stack\_bucket | TF state GCS bucket for Prometheus deployment. | `string` | n/a | yes |
 | data\_prom\_stack\_bucket\_prefix | Folder for the GCS bucket for Prometheus deployment. | `string` | n/a | yes |
 | environment | The deployment environment. | `string` | n/a | yes |
+| fullnameOverride | Override the default fullname of the chart. | `string` | n/a | yes |
 | impersonate\_account | The service account that TF used for Google provider. | `string` | n/a | yes |
 | langflow\_ide\_domain | Langflow IDE domain used by Ingress | `string` | n/a | yes |
 | project\_id | Project ID. | `string` | n/a | yes |

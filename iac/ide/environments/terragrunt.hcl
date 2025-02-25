@@ -98,6 +98,12 @@ provider "helm" {
       data.google_container_cluster.cluster.master_auth[0].cluster_ca_certificate,
     )
   }
+  # Kubert registry
+  registry {
+    url = "https://northamerica-northeast2-docker.pkg.dev"
+    username = "oauth2accesstoken"
+    password = data.google_service_account_access_token.default.access_token
+  }
 }
 
 provider "kubernetes" {

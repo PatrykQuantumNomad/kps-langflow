@@ -141,3 +141,8 @@ variable "resources_frontend" {
   })
   description = "Container resources for the Langflow frontend."
 }
+
+variable "fullnameOverride" {
+  description = "Override the default fullname of the chart."
+  type        = string
+}
