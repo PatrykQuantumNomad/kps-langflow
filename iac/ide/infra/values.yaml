@@ -749,10 +749,14 @@ backend:
   initContainers: []
   ## @param backend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the pods
   ##
-  extraVolumeMounts: []
+  extraVolumeMounts:
+  - name: tmp
+    mountPath: /tmp
   ## @param backend.extraVolumes Optionally specify extra list of additional volumes for the pods
   ##
-  extraVolumes: []
+  extraVolumes:
+  - name: tmp
+    emptyDir: {}
   ## @param backend.extraVolumeClaimTemplates Optionally specify extra list of volumesClaimTemplates for the statefulset
   ##
   extraVolumeClaimTemplates: []
