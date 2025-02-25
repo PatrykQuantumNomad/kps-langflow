@@ -763,7 +763,10 @@ backend:
     readOnly: false
   - name: flows
     mountPath: /app/flows
-    readOnly: false  
+    readOnly: false
+  - name: db
+    mountPath: /app/db
+    readOnly: false
   ## @param backend.extraVolumes Optionally specify extra list of additional volumes for the pods
   ##
   extraVolumes:
@@ -772,6 +775,8 @@ backend:
   - name: data
     emptyDir: {}    
   - name: flows
+    emptyDir: {}
+  - name: db
     emptyDir: {}
   ## @param backend.extraVolumeClaimTemplates Optionally specify extra list of volumesClaimTemplates for the statefulset
   ##
