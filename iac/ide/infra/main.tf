@@ -56,9 +56,9 @@ resource "helm_release" "langflow_ide" {
     local.external_database
   ]
 
-  # Add Prometheus selector labels to the backend pod for monitoring
+  # Add Prometheus labels to the backend pod for monitoring
   set {
-    name = "backend.metrics.podMonitor.selector.${data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key}"
+    name = "backend.metrics.podMonitor.labels.${data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key}"
     value = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
   }
 

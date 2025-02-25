@@ -976,9 +976,6 @@ backend:
       ## ref: https://github.com/coreos/prometheus-operator/blob/master/Documentation/api.md#endpoint
       ##
       scrapeTimeout: ""
-      ## @param metrics.podMonitor.labels Additional labels that can be used so PodMonitor will be discovered by Prometheus
-      ##
-      labels: {}
       ## @param metrics.podMonitor.relabelings RelabelConfigs to apply to samples before scraping
       ##
       relabelings: []
