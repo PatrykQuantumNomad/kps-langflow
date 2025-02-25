@@ -934,33 +934,7 @@ backend:
   numWorkers: 1
   ## @param backend.logLevel Log level. Options: critical, debug, info, warning, error
   ##
-  logLevel: info
-  ## External Database Configuration
-  ## Define external database settings, including credentials, connection type, and TLS support.
-  ##
-  ## @param backend.externalDatabase.enabled Enable external database connection (true/false). If false, an in-cluster database will be used.
-  ## @param backend.externalDatabase.type Database type (Supported: "postgresql", "mysql"). Determines how the connection string is formed.
-  ## @param backend.externalDatabase.secretName Name of the Kubernetes Secret containing database credentials.
-  ## @param backend.externalDatabase.secretHostKey Key inside the Secret that stores the database host.
-  ## @param backend.externalDatabase.secretPortKey Key inside the Secret that stores the database port.
-  ## @param backend.externalDatabase.secretUserKey Key inside the Secret that stores the database username.
-  ## @param backend.externalDatabase.secretDatabaseKey Key inside the Secret that stores the database name.
-  ## @param backend.externalDatabase.secretPasswordKey Key inside the Secret that stores the database password.
-  ## @param backend.externalDatabase.tlsSecretName Name of the Kubernetes Secret containing TLS certificates (only required if TLS is enabled).
-  ## @param backend.externalDatabase.tlsEnabled Enable TLS for the database connection (true/false). If true, PostgreSQL will use "sslmode=require", and MySQL will use "ssl_ca".
-  ##
-  externalDatabase:
-    enabled: true                          # Set to false to use an in-cluster database
-    type: "postgresql"                     # Options: "postgresql" or "mysql"
-    secretName: "db-credentials"           # Name of the secret storing database credentials
-    secretHostKey: "host"                  # Secret key for database host
-    secretPortKey: "port"                  # Secret key for database port
-    secretUserKey: "username"              # Secret key for database username
-    secretDatabaseKey: "database"          # Secret key for database name
-    secretPasswordKey: "password"          # Secret key for database password
-    tlsSecretName: "db-certificates"       # Name of the secret storing TLS certificates
-    tlsEnabled: false                      # Enable TLS (true/false)
-
+  logLevel: debug
   # @section Metrics
   metrics:
     ## @param metrics.enabled Whether or not to expose metrics
