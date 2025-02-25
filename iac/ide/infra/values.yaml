@@ -377,10 +377,15 @@ frontend:
   customReadinessProbe: {}
   ## @param frontend.extraVolumes Optionally specify extra list of additional volumes for the OAuth2 Proxy pod(s)
   ##
-  extraVolumes: []
+  extraVolumes:
+  - name: tmp
+    emptyDir: {}
   ## @param frontend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the OAuth2 Proxy container(s)
   ##
-  extraVolumeMounts: []
+  extraVolumeMounts:
+  - name: tmp
+    mountPath: /tmp
+    readOnly: false
   ## Web Network Policies
   ## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
   ##
