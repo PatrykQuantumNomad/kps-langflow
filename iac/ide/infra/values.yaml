@@ -752,11 +752,13 @@ backend:
   extraVolumeMounts:
   - name: tmp
     mountPath: /tmp
+    readOnly: false
   - name: data
     mountPath: /app/data
+    readOnly: false
   - name: flows
     mountPath: /app/flows
-  
+    readOnly: false  
   ## @param backend.extraVolumes Optionally specify extra list of additional volumes for the pods
   ##
   extraVolumes:
