@@ -285,14 +285,14 @@ frontend:
   dnsConfig: {}
   ## @param frontend.extraEnvVars Array with extra environment variables
   ##
-  extraEnvVars: []
+  extraEnvVars: []  
   ## @param frontend.extraEnvVarsCM ConfigMap containing extra environment variables
   ##
   extraEnvVarsCM: ""
   ## @param frontend.extraEnvVarsSecret Secret containing extra environment variables (in case of sensitive data)
   ##
   extraEnvVarsSecret: ""
-  ## @param frontend.extraEnvVarsSecrets List of secrets with extra environment variables
+  ## @param frontend.extraEnvVarsSecrets List of secrets with extra environment variables for pods
   ##
   extraEnvVarsSecrets: []
   ## resource requests and limits
@@ -522,13 +522,18 @@ backend:
   args: []
   ## @param backend.extraEnvVars Array with extra environment variables to add pods
   ##
-  extraEnvVars: []
+  extraEnvVars: 
+  - name: LANGFLOW_AUTO_LOGIN
+    value: "True"
+  #- name: LANGFLOW_SUPERUSER
+  #  value: "admin"
+  #- name: LANGFLOW_SUPERUSER_PASSWORD
+  #  value: "test"  
+  - name: LANGFLOW_NEW_USER_IS_ACTIVE
+    value: "False"
   ## @param backend.extraEnvVarsCM ConfigMap containing extra environment variables for pods
   ##
-  extraEnvVarsCM: ""
-  ## @param backend.extraEnvVarsSecret Secret containing extra environment variables (in case of sensitive data) for pods
-  ##
-  extraEnvVarsSecret: ""
+  extraEnvVarsCM: ""  
   ## @param backend.extraEnvVarsSecrets List of secrets with extra environment variables for pods
   ##
   extraEnvVarsSecrets: []
@@ -954,7 +959,7 @@ backend:
   numWorkers: 1
   ## @param backend.logLevel Log level. Options: critical, debug, info, warning, error
   ##
-  logLevel: debug
+  logLevel: info
   # @section Metrics
   metrics:
     ## @param metrics.enabled Whether or not to expose metrics
