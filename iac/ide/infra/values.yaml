@@ -503,10 +503,7 @@ backend:
   ## @param backend.podAnnotations Annotations
   ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
   ##
-  podAnnotations: {}   
-  ## @param backend.statefulAnnotations Add annotations the StatefulSet
-  ##
-  statefulAnnotations: {}
+  podAnnotations: {}
   ## @param backend.command Override default container command (useful when using custom images)
   ##
   command:
