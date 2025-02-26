@@ -521,11 +521,7 @@ backend:
   ##
   extraEnvVars: 
   - name: LANGFLOW_AUTO_LOGIN
-    value: "True"
-  #- name: LANGFLOW_SUPERUSER
-  #  value: "admin"
-  #- name: LANGFLOW_SUPERUSER_PASSWORD
-  #  value: "test"  
+    value: "False"
   - name: LANGFLOW_NEW_USER_IS_ACTIVE
     value: "False"
   ## @param backend.extraEnvVarsCM ConfigMap containing extra environment variables for pods
