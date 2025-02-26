@@ -44,36 +44,7 @@ backend:
     tlsSecretName: "${data.terraform_remote_state.es_man.outputs.database_langflow_tls_secret_name}"
     tlsSecretNameCAKey: "ca.crt" #TODO: update to pull from security TF state   
 EOF
-
-  # Define names used for the Kubernetes secret
-  secret_name = "langflow-backend"
-
 }
-
-# Generate a secure random string for Langflow secret key
-# This creates a random password that will be used as the application's secret key
-resource "random_password" "langflow_secret_key" {
-  length           = 43        # Produces ~32 bytes of randomness when base64 encoded
-  special          = true
-  override_special = "-_"      # Only use URL-safe special characters
-  min_lower        = 1
-  min_upper        = 1
-  min_numeric      = 1
-  min_special      = 1
-}
-
-# Create a Kubernetes secret for the Langflow backend
-resource "kubernetes_secret" "langflow_secret" {
-  metadata {
-    name      = "${local.secret_name}"
-    namespace = local.namespace
-  }
-
-  data = {
-    "LANGFLOW_SECRET_KEY" = random_password.langflow_secret_key.result
-  }
-}
-
 
 # Deploy LangFlow IDE using Helm
 # This creates a Helm release for the Langflow application
@@ -108,6 +79,7 @@ resource "helm_release" "langflow_ide" {
   # Backend secret with app variables
   set {
     name = "backend.extraEnvVarsSecret"
-    value = local.secret_name
+    value = data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name
   }
+    
 }
