@@ -44,6 +44,12 @@ backend:
     tlsSecretName: "${data.terraform_remote_state.es_man.outputs.database_langflow_tls_secret_name}"
     tlsSecretNameCAKey: "ca.crt" #TODO: update to pull from security TF state   
 EOF
+
+  backend_statefulAnnotations = <<EOF
+backend:
+    statefulAnnotations:
+      secret.reloader.stakater.com/reload: "${data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name}"      
+EOF
 }
 
 # Deploy LangFlow IDE using Helm
@@ -60,7 +66,8 @@ resource "helm_release" "langflow_ide" {
     yamlencode({backend={resources=var.resources_backend}}),
     yamlencode({frontend={resources=var.resources_frontend}}),
     local.ingress,
-    local.external_database
+    local.external_database,
+    local.backend_statefulAnnotations
   ]
 
   # Add Prometheus labels to the backend pod for monitoring
