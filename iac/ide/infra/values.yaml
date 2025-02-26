@@ -285,21 +285,16 @@ frontend:
   dnsConfig: {}
   ## @param frontend.extraEnvVars Array with extra environment variables
   ##
-  extraEnvVars:
-  - name: LANGFLOW_AUTO_LOGIN
-    value: "True"
-  #- name: LANGFLOW_SUPERUSER
-  #  value: "admin"
-  #- name: LANGFLOW_SUPERUSER_PASSWORD
-  #  value: "test"  
-  - name: LANGFLOW_NEW_USER_IS_ACTIVE
-    value: "False"
+  extraEnvVars: []  
   ## @param frontend.extraEnvVarsCM ConfigMap containing extra environment variables
   ##
   extraEnvVarsCM: ""
   ## @param frontend.extraEnvVarsSecret Secret containing extra environment variables (in case of sensitive data)
   ##
   extraEnvVarsSecret: ""
+  ## @param frontend.extraEnvVarsSecrets List of secrets with extra environment variables for pods
+  ##
+  extraEnvVarsSecrets: []
   ## resource requests and limits
   ## ref: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
   ## @param frontend.resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set (resources is recommended for production).
@@ -527,13 +522,18 @@ backend:
   args: []
   ## @param backend.extraEnvVars Array with extra environment variables to add pods
   ##
-  extraEnvVars: []
+  extraEnvVars: 
+  - name: LANGFLOW_AUTO_LOGIN
+    value: "True"
+  #- name: LANGFLOW_SUPERUSER
+  #  value: "admin"
+  #- name: LANGFLOW_SUPERUSER_PASSWORD
+  #  value: "test"  
+  - name: LANGFLOW_NEW_USER_IS_ACTIVE
+    value: "False"
   ## @param backend.extraEnvVarsCM ConfigMap containing extra environment variables for pods
   ##
-  extraEnvVarsCM: ""
-  ## @param backend.extraEnvVarsSecret Secret containing extra environment variables (in case of sensitive data) for pods
-  ##
-  extraEnvVarsSecret: ""
+  extraEnvVarsCM: ""  
   ## @param backend.extraEnvVarsSecrets List of secrets with extra environment variables for pods
   ##
   extraEnvVarsSecrets: []

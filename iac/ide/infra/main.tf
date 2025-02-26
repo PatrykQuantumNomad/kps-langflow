@@ -45,20 +45,8 @@ backend:
     tlsSecretNameCAKey: "ca.crt" #TODO: update to pull from security TF state   
 EOF
 
-  # Secret key configuration for Langflow authentication/encryption
   # Define names used for the Kubernetes secret
-  secret_name = "langflow-secret-key"
-  secret_key_name = "LANGFLOW_SECRET_KEY"
-
-  # YAML configuration to inject the secret into the Langflow backend container  
-  backend_secrets = <<EOF
-backend:
-  extraEnvVarsSecrets:  
-    - name: LANGFLOW_SECRET_KEY
-      secretRef:
-        name: "${local.secret_name}"
-        value: "${local.secret_key_name}"
-EOF
+  secret_name = "langflow-backend"
 
 }
 
@@ -75,7 +63,6 @@ resource "random_password" "langflow_secret_key" {
 }
 
 # Create a Kubernetes secret for the Langflow backend
-# This stores the generated secret key in a Kubernetes secret object
 resource "kubernetes_secret" "langflow_secret" {
   metadata {
     name      = "${local.secret_name}"
@@ -83,7 +70,7 @@ resource "kubernetes_secret" "langflow_secret" {
   }
 
   data = {
-    "${local.secret_key_name}" = random_password.langflow_secret_key.result
+    "LANGFLOW_SECRET_KEY" = random_password.langflow_secret_key.result
   }
 }
 
@@ -102,8 +89,7 @@ resource "helm_release" "langflow_ide" {
     yamlencode({backend={resources=var.resources_backend}}),
     yamlencode({frontend={resources=var.resources_frontend}}),
     local.ingress,
-    local.external_database,
-    local.backend_secrets
+    local.external_database
   ]
 
   # Add Prometheus labels to the backend pod for monitoring
@@ -117,5 +103,11 @@ resource "helm_release" "langflow_ide" {
   set {
     name = "fullnameOverride"
     value = var.fullnameOverride
+  }
+
+  # Backend secret with app variables
+  set {
+    name = "backend.extraEnvVarsSecret"
+    value = local.secret_name
   }
 }
