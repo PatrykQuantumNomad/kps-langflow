@@ -839,39 +839,11 @@ backend:
     ## @param backend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
     ##
     enabled: true    
-    ## @param backend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
-    ## e.g:
-    ## extraIngress:
-    ##   - ports:
-    ##       - port: 1234
-    ##     from:
-    ##       - podSelector:
-    ##           - matchLabels:
-    ##               - role: frontend
-    ##       - podSelector:
-    ##           - matchExpressions:
-    ##               - key: role
-    ##                 operator: In
-    ##                 values:
-    ##                   - frontend
     extraIngress: []
-    ## @param backend.networkPolicy.extraEgress [array] Add extra ingress rules to the NetworkPolicy
-    ## e.g:
-    ## extraEgress:
-    ##   - ports:
-    ##       - port: 1234
-    ##     to:
-    ##       - podSelector:
-    ##           - matchLabels:
-    ##               - role: frontend
-    ##       - podSelector:
-    ##           - matchExpressions:
-    ##               - key: role
-    ##                 operator: In
-    ##                 values:
-    ##                   - frontend
-    ##
-    extraEgress: []
+    extraEgress:
+      - ports:
+        - port: 8080
+
   ## @param backend.image.registry [default: ""] image registry
   ## @param backend.image.repository [default: ""]  image repository
   ## @skip backend.image.tag image tag (immutable tags are recommended)
