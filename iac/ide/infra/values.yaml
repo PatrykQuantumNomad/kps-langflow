@@ -400,7 +400,7 @@ frontend:
   networkPolicy:
     ## @param frontend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
     ##
-    enabled: false
+    enabled: true
     ## @param frontend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
     ## e.g:
     ## extraIngress:
@@ -499,7 +499,8 @@ backend:
   ## @param backend.podLabels Extra labels
   ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
   ##
-  podLabels: {}
+  podLabels: 
+    postgresql-langflow-client: "true"
   ## @param backend.podAnnotations Annotations
   ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
   ##
@@ -837,7 +838,7 @@ backend:
   networkPolicy:
     ## @param backend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
     ##
-    enabled: false    
+    enabled: true    
     ## @param backend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
     ## e.g:
     ## extraIngress:
