@@ -68,11 +68,12 @@ primary:
   tolerations: []
   topologySpreadConstraints: []
   pdb:
-    create: true
+    create: false
     minAvailable: "1"
     maxUnavailable: ""
   networkPolicy:
-    enabled: false
+    enabled: true
+    allowExternal: false
   service:
     type: ClusterIP
     ports:
