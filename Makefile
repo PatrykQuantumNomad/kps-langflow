@@ -52,3 +52,14 @@ start_proxy: ## Start SSH Tunnel/Proxy
 .PHONY: stop_proxy
 stop_proxy: ## Stop SSH Tunnel/Proxy
 	@./scripts/stop_ssh_tunnel.sh
+
+.PHONY: convert_diagrams
+convert_diagrams: ## Convert Graphviz .dot files in docs/diagram folder to PNG files
+	@if ls docs/diagrams/*.dot > /dev/null 2>&1; then \
+	  for dotfile in docs/diagrams/*.dot; do \
+	    echo "Converting $$dotfile to PNG..."; \
+	    dot -Tpng "$$dotfile" -o "$${dotfile%.dot}.png"; \
+	  done; \
+	else \
+	  echo "No .dot files found in docs/diagram."; \
+	fi

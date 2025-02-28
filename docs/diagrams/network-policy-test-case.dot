@@ -1,0 +1,104 @@
+digraph NetworkPolicyTests {
+    compound=true;
+    newrank=true;
+    rankdir=TB;
+    fontname="Arial";
+    fontsize=14;
+    
+    // Node styles
+    node [fontname="Arial", fontsize=12, shape=box, style="filled,rounded", margin=0.2];
+    edge [fontname="Arial", fontsize=10];
+    
+    // Create a separate diagram for each test case
+    subgraph cluster_test1 {
+        label="Test 1: No Policies (All Allowed)";
+        bgcolor="#f0f0f0";
+        
+        test1_client [fillcolor="#90caf9", label="test-client\napp=test"];
+        test1_frontend [fillcolor="#a5d6a7", label="frontend\napp=frontend\ntier=web"];
+        test1_backend [fillcolor="#ffe082", label="backend\napp=backend\ntier=api"];
+        test1_database [fillcolor="#ef9a9a", label="database\napp=database\ntier=data"];
+        
+        test1_client -> test1_frontend [color="green3", penwidth=1.5, label="HTTP"];
+        test1_client -> test1_backend [color="green3", penwidth=1.5, label="HTTP"];
+        test1_client -> test1_database [color="green3", penwidth=1.5, label="HTTP"];
+    }
+    
+    subgraph cluster_test2 {
+        label="Test 2: Default Deny Policy";
+        bgcolor="#f0f0f0";
+        
+        test2_client [fillcolor="#90caf9", label="test-client\napp=test"];
+        test2_frontend [fillcolor="#a5d6a7", label="frontend\napp=frontend\ntier=web"];
+        test2_backend [fillcolor="#ffe082", label="backend\napp=backend\ntier=api"];
+        test2_database [fillcolor="#ef9a9a", label="database\napp=database\ntier=data"];
+        
+        test2_client -> test2_frontend [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+        test2_client -> test2_backend [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+        test2_client -> test2_database [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+    }
+    
+    subgraph cluster_test3 {
+        label="Test 3: Allow Frontend Only";
+        bgcolor="#f0f0f0";
+        
+        test3_client [fillcolor="#90caf9", label="test-client\napp=test"];
+        test3_frontend [fillcolor="#a5d6a7", label="frontend\napp=frontend\ntier=web"];
+        test3_backend [fillcolor="#ffe082", label="backend\napp=backend\ntier=api"];
+        test3_database [fillcolor="#ef9a9a", label="database\napp=database\ntier=data"];
+        
+        test3_client -> test3_frontend [color="green3", penwidth=1.5, label="ALLOWED"];
+        test3_client -> test3_backend [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+        test3_client -> test3_database [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+    }
+    
+    subgraph cluster_test4 {
+        label="Test 4: Tiered Application Policy";
+        bgcolor="#f0f0f0";
+        
+        test4_client [fillcolor="#90caf9", label="test-client\napp=test"];
+        test4_frontend [fillcolor="#a5d6a7", label="frontend\napp=frontend\ntier=web"];
+        test4_backend [fillcolor="#ffe082", label="backend\napp=backend\ntier=api"];
+        test4_database [fillcolor="#ef9a9a", label="database\napp=database\ntier=data"];
+        
+        test4_client -> test4_frontend [color="green3", penwidth=1.5, label="ALLOWED"];
+        test4_client -> test4_backend [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+        test4_client -> test4_database [color="red3", style="dashed", penwidth=1.5, label="BLOCKED"];
+        test4_frontend -> test4_backend [color="green3", penwidth=1.5, label="ALLOWED"];
+        test4_backend -> test4_database [color="green3", penwidth=1.5, label="ALLOWED"];
+    }
+    
+    subgraph cluster_test5 {
+        label="Test 5: Label-Specific Access";
+        bgcolor="#f0f0f0";
+        
+        test5_backend [fillcolor="#ffe082", label="backend\napp=backend\ntier=api"];
+        test5_backend2 [fillcolor="#ffe082", label="backend2\napp=backend\ntier=different"];
+        test5_database [fillcolor="#ef9a9a", label="database\napp=database\ntier=data"];
+        
+        test5_backend -> test5_database [color="green3", penwidth=1.5, label="ALLOWED\n(tier=api)"];
+        test5_backend2 -> test5_database [color="red3", style="dashed", penwidth=1.5, label="BLOCKED\n(tier=different)"];
+    }
+    
+    subgraph cluster_test6 {
+        label="Test 6: Egress Policy";
+        bgcolor="#f0f0f0";
+        
+        test6_frontend [fillcolor="#a5d6a7", label="frontend\napp=frontend\ntier=web"];
+        test6_backend [fillcolor="#ffe082", label="backend\napp=backend\ntier=api"];
+        test6_database [fillcolor="#ef9a9a", label="database\napp=database\ntier=data"];
+        test6_external [fillcolor="#e0e0e0", label="External Sites", shape=ellipse];
+        
+        test6_frontend -> test6_backend [color="green3", penwidth=1.5, label="ALLOWED\negress"];
+        test6_frontend -> test6_database [color="red3", style="dashed", penwidth=1.5, label="BLOCKED\negress"];
+        test6_frontend -> test6_external [color="red3", style="dashed", penwidth=1.5, label="BLOCKED\negress"];
+    }
+    
+    // Add invisible edges to control layout
+    edge [style=invis];
+    test1_database -> test2_client;
+    test2_database -> test3_client;
+    test3_database -> test4_client;
+    test4_database -> test5_backend;
+    test5_database -> test6_frontend;
+}
