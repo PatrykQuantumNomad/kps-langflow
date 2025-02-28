@@ -926,7 +926,7 @@ backend:
   numWorkers: 1
   ## @param backend.logLevel Log level. Options: critical, debug, info, warning, error
   ##
-  logLevel: info
+  logLevel: debug
   # @section Metrics
   metrics:
     ## @param metrics.enabled Whether or not to expose metrics
