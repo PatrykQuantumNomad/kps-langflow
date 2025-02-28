@@ -73,7 +73,7 @@ primary:
     maxUnavailable: ""
   networkPolicy:
     enabled: true
-    allowExternal: false
+    allowExternal: true
   service:
     type: ClusterIP
     ports:
