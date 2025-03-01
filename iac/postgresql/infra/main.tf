@@ -76,8 +76,8 @@ resource "local_file" "network_policy_renderer" {
   kind: NetworkPolicy
   apiVersion: networking.k8s.io/v1
   metadata:
-    name: {{ local.service_name }}
-    namespace: {{ local.namespace }}
+    name: ${ local.service_name }
+    namespace: ${ local.namespace }
     labels:
       app.kubernetes.io/component: primary
       app.kubernetes.io/instance: postgresql-langflow      
@@ -111,7 +111,7 @@ resource "local_file" "network_policy_renderer" {
       - from:
           - podSelector:
               matchLabels:
-                {{ local.service_name }}-client: "true"
+                ${ local.service_name }-client: "true"
   EOF
 
   # Combine the manifests
