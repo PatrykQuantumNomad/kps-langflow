@@ -93,10 +93,10 @@ resource "helm_release" "langflow_ide" {
   # Pod selector for metrics scraping for network policy
   set {
     name = "backend.metrics.podMonitor.podSelector.app\\.kubernetes\\.io/name"
-    value = "prometheus"
+    value = "prometheus-node-exporter"
   }
   set {
-    name = "backend.metrics.podMonitor.podSelector.kubernetes\\.io/metadata\\.name"
+    name = "backend.metrics.podMonitor.podSelectorNamespace.kubernetes\\.io/metadata\\.name"
     value = local.observability_namespace
   }
 }
