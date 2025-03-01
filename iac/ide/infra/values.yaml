@@ -401,7 +401,7 @@ frontend:
     ## @param frontend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
     ##
     enabled: true
-    extraIngress: []    
+    extraIngress: []
     extraEgress:      
       - to:
         - namespaceSelector:
