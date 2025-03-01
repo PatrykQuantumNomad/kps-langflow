@@ -841,9 +841,19 @@ backend:
     enabled: true    
     extraIngress: []
     extraEgress:
-      - ports:
-        - port: 8080
-        - port: 5432
+      - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-security
+          podSelector:
+            matchExpressions:
+            - key: linkerd.io/control-plane-component
+              operator: Exists
+      - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: postgresql-langflow
+              app.kubernetes.io/name: postgresql
 
   ## @param backend.image.registry [default: ""] image registry
   ## @param backend.image.repository [default: ""]  image repository
