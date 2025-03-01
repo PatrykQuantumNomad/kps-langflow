@@ -73,7 +73,17 @@ primary:
     maxUnavailable: ""
   networkPolicy:
     enabled: true
-    allowExternal: true
+    allowExternal: false
+    extraIngress: []
+    extraEgress:      
+      - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-security
+          podSelector:
+            matchExpressions:
+            - key: linkerd.io/control-plane-component
+              operator: Exists
   service:
     type: ClusterIP
     ports:
