@@ -63,6 +63,63 @@ primary:
 EOF
 }
 
+resource "local_file" "network_policy_renderer" {
+  filename = "${path.module}/network_policy_renderer.sh}"
+  content = <<-EOT
+  #!/bin/bash
+
+  # Read stdin helm render manifest
+  cat <&0 > /tmp/manifest.yaml
+
+  # Create new network policy
+  cat <<EOF > /tmp/network-policy.yaml
+  kind: NetworkPolicy
+  apiVersion: networking.k8s.io/v1
+  metadata:
+    name: ${ local.service_name }
+    namespace: ${ local.namespace }
+    labels:
+      app.kubernetes.io/component: primary
+      app.kubernetes.io/instance: postgresql-langflow      
+      app.kubernetes.io/name: postgresql            
+      app.kubernetes.io/component: primary
+  spec:
+    podSelector:
+      matchLabels: 
+        app.kubernetes.io/component: primary
+        app.kubernetes.io/instance: postgresql-langflow
+        app.kubernetes.io/name: postgresql        
+    policyTypes:
+      - Ingress
+      - Egress
+    egress:
+      # Allow dns resolution
+      - ports:
+          - port: 53
+            protocol: UDP
+          - port: 53
+            protocol: TCP
+      - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-security
+          podSelector:
+            matchExpressions:
+            - key: linkerd.io/control-plane-component
+              operator: Exists
+    ingress:
+      - from:
+          - podSelector:
+              matchLabels:
+                ${ local.service_name }-client: "true"
+  EOF
+
+  # Combine the manifests
+  cat /tmp/manifest.yaml /tmp/network-policy.yaml
+  EOT
+}
+
+
 # Deploy Langflow PostgreSQL using the Helm chart with custom configurations.
 resource "helm_release" "postgresql_langflow" {
   repository       = "oci://registry-1.docker.io/bitnamicharts"
@@ -72,6 +129,12 @@ resource "helm_release" "postgresql_langflow" {
   version          = var.chart_version
   namespace        = local.namespace
   timeout          = 600
+  
+  depends_on = [ local_file.network_policy_renderer ]
+
+  postrender {
+    binary_path = local_file.network_policy_renderer.filename
+  }
 
   # Compilation of values for the Helm chart, including custom configurations and resource allocations
   values = [
