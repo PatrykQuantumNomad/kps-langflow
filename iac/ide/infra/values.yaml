@@ -400,7 +400,7 @@ frontend:
   networkPolicy:
     ## @param frontend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
     ##
-    enabled: false
+    enabled: true
     ## @param frontend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
     ## e.g:
     ## extraIngress:
@@ -499,7 +499,8 @@ backend:
   ## @param backend.podLabels Extra labels
   ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
   ##
-  podLabels: {}
+  podLabels: 
+    postgresql-langflow-client: "true"
   ## @param backend.podAnnotations Annotations
   ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
   ##
@@ -837,40 +838,23 @@ backend:
   networkPolicy:
     ## @param backend.networkPolicy.enabled Specifies whether a NetworkPolicy should be created
     ##
-    enabled: false    
-    ## @param backend.networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
-    ## e.g:
-    ## extraIngress:
-    ##   - ports:
-    ##       - port: 1234
-    ##     from:
-    ##       - podSelector:
-    ##           - matchLabels:
-    ##               - role: frontend
-    ##       - podSelector:
-    ##           - matchExpressions:
-    ##               - key: role
-    ##                 operator: In
-    ##                 values:
-    ##                   - frontend
+    enabled: true    
     extraIngress: []
-    ## @param backend.networkPolicy.extraEgress [array] Add extra ingress rules to the NetworkPolicy
-    ## e.g:
-    ## extraEgress:
-    ##   - ports:
-    ##       - port: 1234
-    ##     to:
-    ##       - podSelector:
-    ##           - matchLabels:
-    ##               - role: frontend
-    ##       - podSelector:
-    ##           - matchExpressions:
-    ##               - key: role
-    ##                 operator: In
-    ##                 values:
-    ##                   - frontend
-    ##
-    extraEgress: []
+    extraEgress:
+      - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-security
+          podSelector:
+            matchExpressions:
+            - key: linkerd.io/control-plane-component
+              operator: Exists
+      - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: postgresql-langflow
+              app.kubernetes.io/name: postgresql
+
   ## @param backend.image.registry [default: ""] image registry
   ## @param backend.image.repository [default: ""]  image repository
   ## @skip backend.image.tag image tag (immutable tags are recommended)
