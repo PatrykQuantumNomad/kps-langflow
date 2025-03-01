@@ -8,6 +8,7 @@
 locals {
   # Get namespace from remote state of GKE deployment
   namespace = data.terraform_remote_state.gke_man_after.outputs.kubert_langflow_namespace
+  observability_namespace = data.terraform_remote_state.gke_man_after.outputs.kubert_observability_namespace
 
   # Ingress configuration in YAML format for the Helm chart
   # This configures the Kubernetes Ingress resource with TLS and hostname
@@ -93,5 +94,9 @@ resource "helm_release" "langflow_ide" {
   set {
     name = "backend.metrics.podMonitor.podSelector.app\\.kubernetes\\.io/name"
     value = "prometheus"
+  }
+  set {
+    name = "backend.metrics.podMonitor.podSelector.kubernetes\\.io/metadata\\.name"
+    value = local.observability_namespace
   }
 }
