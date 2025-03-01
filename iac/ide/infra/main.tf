@@ -88,5 +88,9 @@ resource "helm_release" "langflow_ide" {
     name = "backend.extraEnvVarsSecret"
     value = data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name
   }
-    
+
+  set {
+    name = "backend.metrics.podMonitor.podSelector.k8s-pod/app_kubernetes_io/name"
+    value = "prometheus"
+  }
 }

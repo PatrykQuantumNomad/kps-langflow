@@ -64,7 +64,7 @@ inputs = {
   data_certs_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_certs_bucket_prefix = "gke/ingress/cert-manager/certs/${local.environment}"
 
-  chart_version = "0.1.14"
+  chart_version = "0.1.16"
   chart_release_name = "langflow-ide"
 
   langflow_ide_domain = "agentic.kubert.tekstackapps.com"

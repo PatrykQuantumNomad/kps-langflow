@@ -402,7 +402,7 @@ frontend:
     ##
     enabled: true
     extraIngress: []
-    extraEgress:      
+    extraEgress:
       - to:
         - namespaceSelector:
             matchLabels:
