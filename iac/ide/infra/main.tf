@@ -88,5 +88,9 @@ resource "helm_release" "langflow_ide" {
     name = "backend.extraEnvVarsSecret"
     value = data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name
   }
-    
+
+  set {
+    name = "backend.metrics.podMonitor.podSelector.${data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key}"
+    value = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
+  }
 }
