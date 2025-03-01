@@ -89,8 +89,9 @@ resource "helm_release" "langflow_ide" {
     value = data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name
   }
 
+  # Pod selector for metrics scraping for network policy
   set {
-    name = "backend.metrics.podMonitor.podSelector.${data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key}"
-    value = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
+    name = "backend.metrics.podMonitor.podSelector.app\\.kubernetes\\.io/name"
+    value = "prometheus"
   }
 }
