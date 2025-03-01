@@ -63,6 +63,56 @@ primary:
 EOF
 }
 
+resource "local_file" "network_policy_renderer" {
+  filename = "${path.module}/network_policy_renderer.sh}"
+  content = <<-EOT
+  #!/bin/bash
+
+  kind: NetworkPolicy
+  apiVersion: networking.k8s.io/v1
+  metadata:
+    name: {{ local.service_name }}
+    namespace: {{ local.namespace }}
+    labels:
+      app.kubernetes.io/component: primary
+      app.kubernetes.io/instance: postgresql-langflow      
+      app.kubernetes.io/name: postgresql            
+      app.kubernetes.io/component: primary
+  spec:
+    podSelector:
+      matchLabels: 
+        app.kubernetes.io/component: primary
+        app.kubernetes.io/instance: postgresql-langflow
+        app.kubernetes.io/name: postgresql        
+    policyTypes:
+      - Ingress
+      - Egress
+    egress:
+      # Allow dns resolution
+      - ports:
+          - port: 53
+            protocol: UDP
+          - port: 53
+            protocol: TCP
+      - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-security
+          podSelector:
+            matchExpressions:
+            - key: linkerd.io/control-plane-component
+              operator: Exists
+    ingress:
+      - from:
+          - podSelector:
+              matchLabels:
+                {{ local.service_name }}-client: "true"
+
+
+  EOT
+}
+
+
 # Deploy Langflow PostgreSQL using the Helm chart with custom configurations.
 resource "helm_release" "postgresql_langflow" {
   repository       = "oci://registry-1.docker.io/bitnamicharts"
@@ -72,6 +122,10 @@ resource "helm_release" "postgresql_langflow" {
   version          = var.chart_version
   namespace        = local.namespace
   timeout          = 600
+
+  postrender {
+    binary_path = ""
+  }
 
   # Compilation of values for the Helm chart, including custom configurations and resource allocations
   values = [
