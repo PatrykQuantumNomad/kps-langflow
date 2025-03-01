@@ -63,8 +63,14 @@ primary:
 EOF
 }
 
+# Generate filename
+resource "random_id" "filename_suffix" {
+  byte_length = 4
+}
+
+# Network policy fix to be used with Helm post renderer
 resource "local_file" "network_policy_renderer" {
-  filename = "${path.module}/network_policy_renderer.sh}"
+  filename = "${path.module}/network_policy_renderer${random_id.filename_suffix.hex}.sh"
   content = <<-EOT
   #!/bin/bash
 
