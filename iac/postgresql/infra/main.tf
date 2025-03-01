@@ -68,6 +68,10 @@ resource "local_file" "network_policy_renderer" {
   content = <<-EOT
   #!/bin/bash
 
+  # clean up tmp files
+  rm -f /tmp/manifest.yaml
+  rm -f /tmp/network-policy.yaml
+
   # Read stdin helm render manifest
   cat <&0 > /tmp/manifest.yaml
 
