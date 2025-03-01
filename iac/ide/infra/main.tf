@@ -90,7 +90,7 @@ resource "helm_release" "langflow_ide" {
   }
 
   set {
-    name = "backend.metrics.podMonitor.podSelector.k8s-pod/app_kubernetes_io/name"
-    value = "prometheus"
+    name = "backend.metrics.podMonitor.podSelector.${data.terraform_remote_state.prom_stack.outputs.prometheus_selector_key}"
+    value = data.terraform_remote_state.prom_stack.outputs.prometheus_selector_value
   }
 }
