@@ -73,6 +73,7 @@ resource "local_file" "network_policy_renderer" {
 
   # Create new network policy
   cat <<EOF > /tmp/network-policy.yaml
+  ---
   kind: NetworkPolicy
   apiVersion: networking.k8s.io/v1
   metadata:
