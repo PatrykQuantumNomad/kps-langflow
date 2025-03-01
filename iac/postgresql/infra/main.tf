@@ -68,6 +68,11 @@ resource "local_file" "network_policy_renderer" {
   content = <<-EOT
   #!/bin/bash
 
+  # Read stdin helm render manifest
+  cat <&0 > /tmp/manifest.yaml
+
+  # Create new network policy
+  cat <<EOF > /tmp/network-policy.yaml
   kind: NetworkPolicy
   apiVersion: networking.k8s.io/v1
   metadata:
@@ -107,8 +112,10 @@ resource "local_file" "network_policy_renderer" {
           - podSelector:
               matchLabels:
                 {{ local.service_name }}-client: "true"
+  EOF
 
-
+  # Combine the manifests
+  cat /tmp/manifest.yaml /tmp/network-policy.yaml
   EOT
 }
 
@@ -122,9 +129,11 @@ resource "helm_release" "postgresql_langflow" {
   version          = var.chart_version
   namespace        = local.namespace
   timeout          = 600
+  
+  depends_on = [ local_file.network_policy_renderer ]
 
   postrender {
-    binary_path = ""
+    binary_path = local_file.network_policy_renderer.filename
   }
 
   # Compilation of values for the Helm chart, including custom configurations and resource allocations
