@@ -1,0 +1,141 @@
+digraph PostgreSQL_Connection_Script {
+    rankdir=TD;
+    node [shape=box, style=filled, fontname="Arial"];
+    edge [fontname="Arial", fontsize=10];
+    
+    // Start and End nodes
+    Start [label="Start Script", shape=oval, fillcolor="#d5e8d4", style=filled];
+    End [label="End Script", shape=oval, fillcolor="#f8cecc", style=filled];
+    
+    // Process nodes
+    ParseArgs [label="Parse command-line arguments", fillcolor="#c6dcef"];
+    InitVars [label="Initialize variables", fillcolor="#c6dcef"];
+    SetupTempDir [label="Create temporary directory", fillcolor="#c6dcef"];
+    SetupTraps [label="Set up signal handlers", fillcolor="#c6dcef"];
+    CheckDeps [label="Check for required commands", fillcolor="#c6dcef"];
+    CheckK8s [label="Check Kubernetes resources", fillcolor="#c6dcef"];
+    WaitForPortForward [label="Wait for port-forwarding", fillcolor="#c6dcef"];
+    LaunchPgAdmin [label="Launch pgAdmin 4", fillcolor="#c6dcef"];
+    ShowDetails [label="Display connection details", fillcolor="#c6dcef"];
+    WaitForUser [label="Wait for user input", fillcolor="#c6dcef"];
+    CleanupAndExit [label="Cleanup on exit", fillcolor="#c6dcef"];
+    HandleSignal [label="Handle SIGINT/TERM", fillcolor="#c6dcef"];
+    
+    // Decision nodes
+    CheckCreds [label="Check for\nrequired credentials", shape=diamond, fillcolor="#fffbc6"];
+    CheckNamespace [label="Check namespace", shape=diamond, fillcolor="#fffbc6"];
+    CheckPod [label="Check pod", shape=diamond, fillcolor="#fffbc6"];
+    CheckSecret [label="Check TLS secret", shape=diamond, fillcolor="#fffbc6"];
+    TestConnection [label="Test connection", shape=diamond, fillcolor="#fffbc6"];
+    
+    // IO nodes
+    ExtractTLS [label="Extract TLS certificates", fillcolor="#d5e8d4"];
+    ExtractCA [label="Extract CA certificate", fillcolor="#d5e8d4"];
+    ExtractClientCert [label="Extract client certificate", fillcolor="#d5e8d4"];
+    ExtractClientKey [label="Extract client key", fillcolor="#d5e8d4"];
+    SetPermissions [label="Set file permissions", fillcolor="#d5e8d4"];
+    StartPortForward [label="Start port-forwarding", fillcolor="#d5e8d4"];
+    CreateServerFile [label="Create pgAdmin server import file", fillcolor="#d5e8d4"];
+    StorePassword [label="Store PostgreSQL password", fillcolor="#d5e8d4"];
+    
+    // Error nodes
+    ShowUsage [label="Display usage and exit", fillcolor="#f8cecc"];
+    Exit1 [label="Exit with error:\nMissing dependencies", fillcolor="#f8cecc"];
+    Exit2 [label="Exit with error:\nNamespace not found", fillcolor="#f8cecc"];
+    Exit3 [label="Exit with error:\nPod not found", fillcolor="#f8cecc"];
+    Exit4 [label="Exit with error:\nTLS secret not found", fillcolor="#f8cecc"];
+    Exit5 [label="Exit with error:\nConnection failed", fillcolor="#f8cecc"];
+    
+    // Connections
+    Start -> ParseArgs;
+    ParseArgs -> CheckCreds;
+    CheckCreds -> ShowUsage [label="Missing"];
+    CheckCreds -> InitVars [label="Valid"];
+    
+    // Initialization subgraph
+    InitVars -> SetupTempDir;
+    SetupTempDir -> SetupTraps;
+    SetupTraps -> CheckDeps;
+    
+    CheckDeps -> Exit1 [label="Missing"];
+    CheckDeps -> CheckK8s [label="All present"];
+    
+    // Kubernetes Checks subgraph
+    CheckK8s -> CheckNamespace;
+    CheckNamespace -> Exit2 [label="Not found"];
+    CheckNamespace -> CheckPod [label="Found"];
+    CheckPod -> Exit3 [label="Not found"];
+    CheckPod -> CheckSecret [label="Found"];
+    CheckSecret -> Exit4 [label="Not found"];
+    
+    CheckSecret -> ExtractTLS [label="Found"];
+    
+    // TLS Handling subgraph
+    ExtractTLS -> ExtractCA;
+    ExtractCA -> ExtractClientCert;
+    ExtractClientCert -> ExtractClientKey;
+    ExtractClientKey -> SetPermissions;
+    
+    SetPermissions -> StartPortForward;
+    
+    // Connection Setup subgraph
+    StartPortForward -> WaitForPortForward;
+    WaitForPortForward -> TestConnection;
+    TestConnection -> Exit5 [label="Failed"];
+    
+    TestConnection -> CreateServerFile [label="Success"];
+    
+    // PgAdmin Config subgraph
+    CreateServerFile -> StorePassword;
+    StorePassword -> LaunchPgAdmin;
+    
+    LaunchPgAdmin -> ShowDetails;
+    ShowDetails -> WaitForUser;
+    
+    WaitForUser -> CleanupAndExit;
+    CleanupAndExit -> End;
+    
+    // Signal handling (dotted line)
+    HandleSignal -> CleanupAndExit [style=dashed];
+    
+    // Subgraph styling
+    subgraph cluster_init {
+        label="Initialization";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        InitVars; SetupTempDir; SetupTraps; CheckDeps;
+    }
+    
+    subgraph cluster_k8s {
+        label="Kubernetes Checks";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        CheckNamespace; CheckPod; CheckSecret;
+    }
+    
+    subgraph cluster_tls {
+        label="TLS Handling";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        ExtractTLS; ExtractCA; ExtractClientCert; ExtractClientKey; SetPermissions;
+    }
+    
+    subgraph cluster_conn {
+        label="Connection Setup";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        StartPortForward; WaitForPortForward; TestConnection;
+    }
+    
+    subgraph cluster_pgadmin {
+        label="PgAdmin Configuration";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        CreateServerFile; StorePassword; LaunchPgAdmin;
+    }
+}
