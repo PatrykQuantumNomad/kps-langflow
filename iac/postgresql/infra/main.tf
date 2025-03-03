@@ -110,6 +110,7 @@ resource "local_file" "network_policy_renderer" {
             protocol: UDP
           - port: 53
             protocol: TCP
+      # Allow access to Linkerd
       - to:
         - namespaceSelector:
             matchLabels:
@@ -117,12 +118,21 @@ resource "local_file" "network_policy_renderer" {
           podSelector:
             matchExpressions:
             - key: linkerd.io/control-plane-component
-              operator: Exists
+              operator: Exists      
     ingress:
       - from:
           - podSelector:
               matchLabels:
                 ${ local.service_name }-client: "true"
+      - from:      
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-security
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: vault
+              app.kubernetes.io/name: vault
+              vault-active: "true"
   EOF
 
   # Combine the manifests
