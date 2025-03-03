@@ -70,7 +70,7 @@ resource "random_id" "filename_suffix" {
 
 # Network policy fix to be used with Helm post renderer
 resource "local_file" "network_policy_renderer" {
-  filename = "${path.module}/network_policy_renderer${random_id.filename_suffix.hex}.sh"
+  filename = "${path.root}/network_policy_renderer${random_id.filename_suffix.hex}.sh"
   content = <<-EOT
   #!/bin/bash
 
@@ -166,6 +166,11 @@ resource "helm_release" "postgresql_langflow" {
     yamlencode({primary={resources=var.primary_resources}}), # Resource requests and limits for primary pod
     local.reloader # Reloader annotation for secret updates
   ]
+
+  set {
+    name  = "networkPolicyRendererContentHash" # A dummy setting name
+    value = sha256(file(local_file.network_policy_renderer.filename)) # Hash the file content
+  }
 
   # Additional configurations set directly, including service name and TLS setup.
 
