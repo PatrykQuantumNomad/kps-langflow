@@ -15,10 +15,12 @@ digraph PostgreSQL_Connection_Script {
     CheckDeps [label="Check for required commands", fillcolor="#c6dcef"];
     CheckK8s [label="Check Kubernetes resources", fillcolor="#c6dcef"];
     WaitForPortForward [label="Wait for port-forwarding", fillcolor="#c6dcef"];
-    LaunchPgAdmin [label="Launch pgAdmin 4", fillcolor="#c6dcef"];
+    LaunchPgAdmin [label="Launch ephemeral pgAdmin container", fillcolor="#c6dcef"];
+    WaitForPgAdmin [label="Wait for pgAdmin web interface", fillcolor="#c6dcef"];
+    OpenBrowser [label="Open browser with auto-login", fillcolor="#c6dcef"];
     ShowDetails [label="Display connection details", fillcolor="#c6dcef"];
     WaitForUser [label="Wait for user input", fillcolor="#c6dcef"];
-    CleanupAndExit [label="Cleanup on exit", fillcolor="#c6dcef"];
+    CleanupAndExit [label="Cleanup resources on exit", fillcolor="#c6dcef"];
     HandleSignal [label="Handle SIGINT/TERM", fillcolor="#c6dcef"];
     
     // Decision nodes
@@ -27,6 +29,9 @@ digraph PostgreSQL_Connection_Script {
     CheckPod [label="Check pod", shape=diamond, fillcolor="#fffbc6"];
     CheckSecret [label="Check TLS secret", shape=diamond, fillcolor="#fffbc6"];
     TestConnection [label="Test connection", shape=diamond, fillcolor="#fffbc6"];
+    CheckExistingContainers [label="Check for existing\npgAdmin containers", shape=diamond, fillcolor="#fffbc6"];
+    CheckContainerStart [label="Container started\nsuccessfully?", shape=diamond, fillcolor="#fffbc6"];
+    CheckWebInterface [label="Web interface\navailable?", shape=diamond, fillcolor="#fffbc6"];
     
     // IO nodes
     ExtractTLS [label="Extract TLS certificates", fillcolor="#d5e8d4"];
@@ -35,8 +40,9 @@ digraph PostgreSQL_Connection_Script {
     ExtractClientKey [label="Extract client key", fillcolor="#d5e8d4"];
     SetPermissions [label="Set file permissions", fillcolor="#d5e8d4"];
     StartPortForward [label="Start port-forwarding", fillcolor="#d5e8d4"];
-    CreateServerFile [label="Create pgAdmin server import file", fillcolor="#d5e8d4"];
-    StorePassword [label="Store PostgreSQL password", fillcolor="#d5e8d4"];
+    CreateServerFile [label="Create servers.json file", fillcolor="#d5e8d4"];
+    StopOldContainers [label="Stop & remove existing containers", fillcolor="#d5e8d4"];
+    EncodeCredentials [label="Encode credentials for auto-login", fillcolor="#d5e8d4"];
     
     // Error nodes
     ShowUsage [label="Display usage and exit", fillcolor="#f8cecc"];
@@ -45,6 +51,7 @@ digraph PostgreSQL_Connection_Script {
     Exit3 [label="Exit with error:\nPod not found", fillcolor="#f8cecc"];
     Exit4 [label="Exit with error:\nTLS secret not found", fillcolor="#f8cecc"];
     Exit5 [label="Exit with error:\nConnection failed", fillcolor="#f8cecc"];
+    Exit6 [label="Exit with error:\nContainer failed to start", fillcolor="#f8cecc"];
     
     // Connections
     Start -> ParseArgs;
@@ -86,12 +93,23 @@ digraph PostgreSQL_Connection_Script {
     TestConnection -> CreateServerFile [label="Success"];
     
     // PgAdmin Config subgraph
-    CreateServerFile -> StorePassword;
-    StorePassword -> LaunchPgAdmin;
+    CreateServerFile -> CheckExistingContainers;
+    CheckExistingContainers -> StopOldContainers [label="Exist"];
+    CheckExistingContainers -> LaunchPgAdmin [label="None exist"];
+    StopOldContainers -> LaunchPgAdmin;
     
-    LaunchPgAdmin -> ShowDetails;
+    LaunchPgAdmin -> CheckContainerStart;
+    CheckContainerStart -> Exit6 [label="Failed"];
+    CheckContainerStart -> WaitForPgAdmin [label="Success"];
+    
+    // Browser Opening subgraph
+    WaitForPgAdmin -> CheckWebInterface;
+    CheckWebInterface -> EncodeCredentials [label="Ready"];
+    CheckWebInterface -> ShowDetails [label="Not ready"];
+    EncodeCredentials -> OpenBrowser;
+    OpenBrowser -> ShowDetails;
+    
     ShowDetails -> WaitForUser;
-    
     WaitForUser -> CleanupAndExit;
     CleanupAndExit -> End;
     
@@ -136,6 +154,22 @@ digraph PostgreSQL_Connection_Script {
         style=filled;
         color=lightgrey;
         node [style=filled];
-        CreateServerFile; StorePassword; LaunchPgAdmin;
+        CreateServerFile; CheckExistingContainers; StopOldContainers; LaunchPgAdmin;
+    }
+    
+    subgraph cluster_browser {
+        label="Browser Auto-login";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        WaitForPgAdmin; CheckWebInterface; EncodeCredentials; OpenBrowser;
+    }
+    
+    subgraph cluster_cleanup {
+        label="Cleanup";
+        style=filled;
+        color=lightgrey;
+        node [style=filled];
+        CleanupAndExit; HandleSignal;
     }
 }
