@@ -378,7 +378,7 @@ frontend:
   extraVolumeMounts:
   - name: nginx-log-config
     mountPath: /etc/nginx/conf.d/logging.conf
-    subPath: log-config.conf
+    subPath: logging.conf
     readOnly: false
   
   ## Web Network Policies
