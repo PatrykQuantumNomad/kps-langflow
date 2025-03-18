@@ -370,15 +370,15 @@ frontend:
   customReadinessProbe: {}
   ## @param frontend.extraVolumes Optionally specify extra list of additional volumes for the OAuth2 Proxy pod(s)
   ##
-  extraVolumes:
-  - name: nginx-log-config
-    emptyDir: {}
+  extraVolumes: []
+  # - name: nginx-log-config
+  #   emptyDir: {}
   ## @param frontend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the OAuth2 Proxy container(s)
   ##
-  extraVolumeMounts:
-  - name: nginx-log-config
-    mountPath: /etc/nginx/conf.d/    
-    readOnly: false
+  extraVolumeMounts: []
+  # - name: nginx-log-config
+  #   mountPath: /etc/nginx/conf.d/    
+  #   readOnly: false
   
   ## Web Network Policies
   ## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
