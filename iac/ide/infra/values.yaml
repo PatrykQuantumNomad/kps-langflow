@@ -377,7 +377,7 @@ frontend:
   ##
   extraVolumeMounts:
   - name: nginx-log-config
-    mountPath: /etc/nginx/conf.d/dynamic   
+    mountPath: /nginx-access-log   
     readOnly: false
   
   ## Web Network Policies
