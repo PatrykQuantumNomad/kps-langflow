@@ -66,7 +66,7 @@ backend:
   - name: LANGFLOW_NEW_USER_IS_ACTIVE
     value: "False"
   - name: LANGFLOW_KEYCLOAK_ENABLED
-    value: true
+    value: "true"
   - name: LANGFLOW_KEYCLOAK_SERVER_URL
     value: https://${data.terraform_remote_state.kc.outputs.keycloak_domain}
   - name: LANGFLOW_KEYCLOAK_REALM
@@ -80,11 +80,11 @@ backend:
   - name: LANGFLOW_KEYCLOAK_ADMIN_ROLE
     value: ${data.terraform_remote_state.kc_man.outputs.client_langflow_role_admin}
   - name: LANGFLOW_KEYCLOAK_FORCE_SSO
-    value: true
+    value: "true"
   - name: LANGFLOW_LOG_LEVEL
     value: debug
   - name: LANGFLOW_ASYNC_FILE
-    value: false 
+    value: "false"
   - name: LANGFLOW_LOG_ENV
     value: container_json
 EOF
