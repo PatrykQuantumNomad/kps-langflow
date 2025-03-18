@@ -81,8 +81,6 @@ backend:
     value: ${data.terraform_remote_state.kc_man.outputs.client_langflow_role_admin}
   - name: LANGFLOW_KEYCLOAK_FORCE_SSO
     value: "true"
-  - name: LANGFLOW_LOG_LEVEL
-    value: debug
   - name: LANGFLOW_ASYNC_FILE
     value: "false"
   - name: LANGFLOW_LOG_ENV
