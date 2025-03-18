@@ -97,6 +97,36 @@ variable "data_certs_bucket_prefix" {
   type        = string
 }
 
+variable "data_kc_man_bucket" {
+  description = "TF state GCS bucket for Keycloak management"
+  type        = string
+}
+
+variable "data_kc_man_bucket_prefix" {
+  description = "Folder for the GCS bucket for Keycloak management"
+  type        = string
+}
+
+variable "data_kc_bucket" {
+  description = "TF state GCS bucket for Keycloak"
+  type        = string
+}
+
+variable "data_kc_bucket_prefix" {
+  description = "Folder for the GCS bucket for Keycloak"
+  type        = string
+}
+
+variable "data_cloud_build_bucket" {
+  description = "TF state GCS bucket for Cloud Build"
+  type        = string
+}
+
+variable "data_cloud_build_bucket_prefix" {
+  description = "Folder for the GCS bucket for Cloud Build"
+  type        = string
+}
+
 # Helm chart
 
 variable "chart_version" {

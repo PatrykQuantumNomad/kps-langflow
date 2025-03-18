@@ -71,3 +71,27 @@ data "terraform_remote_state" "certs" {
     prefix = var.data_certs_bucket_prefix
   }
 }
+
+data "terraform_remote_state" "kc_man" {  
+  backend = "gcs"
+  config = {
+    bucket = var.data_kc_man_bucket
+    prefix = var.data_kc_man_bucket_prefix
+  }
+}
+
+data "terraform_remote_state" "kc" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_kc_bucket
+    prefix = var.data_kc_bucket_prefix
+  }
+}
+
+data "terraform_remote_state" "cloud_build" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_cloud_build_bucket
+    prefix = var.data_cloud_build_bucket_prefix
+  } 
+}
