@@ -373,11 +373,17 @@ frontend:
   extraVolumes:
   - name: nginx-log-config
     emptyDir: {}
+  - name: nginx-tmp
+    emptyDir: {}
+    
   ## @param frontend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the OAuth2 Proxy container(s)
   ##
   extraVolumeMounts:
   - name: nginx-log-config
     mountPath: /nginx-access-log   
+    readOnly: false
+  - name: nginx-tmp
+    mountPath: /tmp
     readOnly: false
   
   ## Web Network Policies
