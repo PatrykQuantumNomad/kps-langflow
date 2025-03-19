@@ -76,7 +76,7 @@ backend:
   - name: LANGFLOW_KEYCLOAK_CLIENT_SECRET
     value: $(client-secret)
   - name: LANGFLOW_KEYCLOAK_REDIRECT_URI
-    vales: "https://${var.langflow_ide_domain}/keycloak/callback"
+    value: "https://${var.langflow_ide_domain}/keycloak/callback"
   - name: LANGFLOW_KEYCLOAK_ADMIN_ROLE
     value: ${data.terraform_remote_state.kc_man.outputs.client_langflow_role_admin}
   - name: LANGFLOW_KEYCLOAK_FORCE_SSO
