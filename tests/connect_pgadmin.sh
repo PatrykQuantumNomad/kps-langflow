@@ -249,9 +249,7 @@ cat > "$SERVERS_JSON" << EOF
             "SSLMode": "verify-ca",
             "SSLCert": "/pgadmin4/certs/server-cert.pem",
             "SSLKey": "/pgadmin4/certs/server-key.pem",
-            "SSLRootCert": "/pgadmin4/certs/server-ca.pem",
-            "SSLCompression": 0,
-            "Timeout": 10
+            "SSLRootCert": "/pgadmin4/certs/server-ca.pem"
         }
     }
 }
@@ -277,6 +275,7 @@ docker run -d \
     -e "PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False" \
     -e "PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION=False" \
     -e "PGADMIN_CONFIG_SERVER_MODE=False" \
+    -e "PGADMIN_CONFIG_MFA_ENABLED=False" \
     -v "$SERVERS_JSON:/pgadmin4/servers.json:ro" \
     -v "$TEMP_DIR:/pgadmin4/certs:ro" \
     --add-host="host.docker.internal:host-gateway" \
@@ -348,28 +347,14 @@ open_browser() {
     return 0
 }
 
-# Open browser to pgAdmin with auto-login
+# Open browser directly to pgAdmin (no login required in desktop mode)
 if [ "$is_ready" = true ]; then
-    # Create a basic auth URL for automatic login
-    # Format the credentials as username:password
-    auth_creds="$PGADMIN_EMAIL:$PGADMIN_PASSWORD"
-    # Base64 encode the credentials
-    encoded_creds=$(echo -n "$auth_creds" | base64)
-    # Construct the full URL with basic auth
-    PGADMIN_AUTO_LOGIN_URL="http://$encoded_creds@localhost:$PGADMIN_PORT"
-    
-    log "INFO" "Opening browser with automatic login to pgAdmin..."
-    if ! open_browser "$PGADMIN_AUTO_LOGIN_URL"; then
+    log "INFO" "Opening browser to pgAdmin..."
+    if ! open_browser "$PGADMIN_URL"; then
         log "INFO" "Please manually open a browser to: ${COLOR_BOLD}$PGADMIN_URL${COLOR_RESET}"
-        log "INFO" "Login with:"
-        log "INFO" "   • Email: ${COLOR_BOLD}$PGADMIN_EMAIL${COLOR_RESET}"
-        log "INFO" "   • Password: ${COLOR_BOLD}$PGADMIN_PASSWORD${COLOR_RESET}"
     fi
 else
     log "INFO" "You can manually navigate to: ${COLOR_BOLD}$PGADMIN_URL${COLOR_RESET} when the service is ready"
-    log "INFO" "Login with:"
-    log "INFO" "   • Email: ${COLOR_BOLD}$PGADMIN_EMAIL${COLOR_RESET}"
-    log "INFO" "   • Password: ${COLOR_BOLD}$PGADMIN_PASSWORD${COLOR_RESET}"
 fi
 
 log "INFO" "${COLOR_BOLD}Connection configuration complete!${COLOR_RESET}"

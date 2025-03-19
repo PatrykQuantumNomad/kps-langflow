@@ -51,7 +51,80 @@ backend:
   statefulAnnotations:
     secret.reloader.stakater.com/reload: "${data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name}"      
 EOF
-}
+
+  backend_secret_env_vars = <<EOF
+backend:
+  extraEnvVarsSecrets:
+  - ${data.terraform_remote_state.es_man.outputs.langflow_keycloak_client_secret_name}
+EOF
+
+  backend_env_vars = <<EOF
+backend:
+  extraEnvVars: 
+  - name: LANGFLOW_AUTO_LOGIN
+    value: "False"
+  - name: LANGFLOW_NEW_USER_IS_ACTIVE
+    value: "False"
+  - name: LANGFLOW_KEYCLOAK_ENABLED
+    value: "true"
+  - name: LANGFLOW_KEYCLOAK_SERVER_URL
+    value: https://${data.terraform_remote_state.kc.outputs.keycloak_domain}
+  - name: LANGFLOW_KEYCLOAK_REALM
+    value: ${data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm} 
+  - name: LANGFLOW_KEYCLOAK_CLIENT_ID
+    value: $(client-id)
+  - name: LANGFLOW_KEYCLOAK_CLIENT_SECRET
+    value: $(client-secret)
+  - name: LANGFLOW_KEYCLOAK_REDIRECT_URI
+    vales: "https://${var.langflow_ide_domain}/keycloak/callback"
+  - name: LANGFLOW_KEYCLOAK_ADMIN_ROLE
+    value: ${data.terraform_remote_state.kc_man.outputs.client_langflow_role_admin}
+  - name: LANGFLOW_KEYCLOAK_FORCE_SSO
+    value: "true"
+  - name: LANGFLOW_ASYNC_FILE
+    value: "false"
+  - name: LANGFLOW_LOG_ENV
+    value: container_json
+EOF
+
+  frontend_user_ids = <<EOF
+frontend:
+  podSecurityContext:
+    runAsUser: ${data.terraform_remote_state.cloud_build.outputs.langflow_frontend_uid}
+    runAsGroup: ${data.terraform_remote_state.cloud_build.outputs.langflow_frontend_gid}
+    fsGroup: ${data.terraform_remote_state.cloud_build.outputs.langflow_frontend_gid}
+  containerSecurityContext:
+    runAsUser: ${data.terraform_remote_state.cloud_build.outputs.langflow_frontend_uid}
+    runAsGroup: ${data.terraform_remote_state.cloud_build.outputs.langflow_frontend_gid}
+EOF
+
+  backend_user_ids = <<EOF
+backend:
+  podSecurityContext:
+    runAsUser: ${data.terraform_remote_state.cloud_build.outputs.langflow_backend_uid}
+    runAsGroup: ${data.terraform_remote_state.cloud_build.outputs.langflow_backend_gid}
+    fsGroup: ${data.terraform_remote_state.cloud_build.outputs.langflow_backend_gid}
+  containerSecurityContext:
+    runAsUser: ${data.terraform_remote_state.cloud_build.outputs.langflow_backend_uid}
+    runAsGroup: ${data.terraform_remote_state.cloud_build.outputs.langflow_backend_gid}
+EOF
+
+  frontend_image = <<EOF
+frontend:
+  image:
+    registry: null
+    repository: "${data.terraform_remote_state.cloud_build.outputs.langflow_frontend_image}"    
+    tag: "latest"
+EOF
+
+  backend_image = <<EOF
+backend:
+  image:
+    registry: null
+    repository: "${data.terraform_remote_state.cloud_build.outputs.langflow_backend_image}"    
+    tag: "latest"
+EOF
+} 
 
 # Deploy LangFlow IDE using Helm
 # This creates a Helm release for the Langflow application
@@ -68,7 +141,13 @@ resource "helm_release" "langflow_ide" {
     yamlencode({frontend={resources=var.resources_frontend}}),
     local.ingress,
     local.external_database,
-    local.backend_statefulAnnotations
+    local.backend_statefulAnnotations,
+    local.backend_env_vars,
+    local.backend_secret_env_vars,
+    local.frontend_user_ids,
+    local.backend_user_ids,
+    local.frontend_image,
+    local.backend_image
   ]
 
   # Add Prometheus labels to the backend pod for monitoring

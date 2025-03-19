@@ -64,6 +64,18 @@ inputs = {
   data_certs_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_certs_bucket_prefix = "gke/ingress/cert-manager/certs/${local.environment}"
 
+  # TF state for Keycloak management
+  data_kc_man_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_kc_man_bucket_prefix = "gke/security/keycloak/management/${local.environment}/config"
+
+  # TF state for Keycloak
+  data_kc_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_kc_bucket_prefix = "gke/security/keycloak/${local.environment}"
+
+  data_cloud_build_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_cloud_build_bucket_prefix = "cloud_build/${local.environment}"
+
+
   chart_version = "0.1.20"
   chart_release_name = "langflow-ide"
 
