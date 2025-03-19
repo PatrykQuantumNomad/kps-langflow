@@ -808,6 +808,14 @@ backend:
             matchLabels:
               app.kubernetes.io/instance: postgresql-langflow
               app.kubernetes.io/name: postgresql
+      - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubert-sso
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: keycloak
+              app.kubernetes.io/name: keycloak
 
   ## @param backend.image.registry [default: ""] image registry
   ## @param backend.image.repository [default: ""]  image repository
