@@ -85,6 +85,8 @@ backend:
     value: "false"
   - name: LANGFLOW_LOG_ENV
     value: container_json
+  - name: LANGFLOW_METRICS_PORT_MODE
+    value: separate
 EOF
 
   frontend_user_ids = <<EOF
