@@ -181,3 +181,17 @@ resource "helm_release" "langflow_ide" {
     value = local.observability_namespace
   }
 }
+
+resource "kubernetes_config_map" "langflow_fastapi_dashboard" {
+  metadata {
+    name      = "langflow-fastapi-dashboard"
+    namespace = local.namespace
+    labels = {
+      "${data.terraform_remote_state.prom_stack.outputs.grafana_dashboard_label_key}" = "${data.terraform_remote_state.prom_stack.outputs.grafana_dashboard_label_value}"
+    }
+  }
+
+  data = {
+    "fastapi-dashboard.json" = file("${path.module}/dashboard/fastapi.json")
+  }
+}
