@@ -49,7 +49,7 @@ EOF
   backend_statefulAnnotations = <<EOF
 backend:
   statefulAnnotations:
-    secret.reloader.stakater.com/reload: "${data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name}"      
+    secret.reloader.stakater.com/reload: "${data.terraform_remote_state.es_man.outputs.langflow_global_variables_secret_name},${data.terraform_remote_state.es_man.outputs.langflow_keycloak_client_secret_name},${data.terraform_remote_state.es_man.outputs.langflow_database_secret_name}"      
 EOF
 
   backend_secret_env_vars = <<EOF
