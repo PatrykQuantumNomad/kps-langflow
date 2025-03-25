@@ -182,6 +182,10 @@ resource "helm_release" "langflow_ide" {
   }
 }
 
+resource "terraform_data" "langflow_fastapi_dashboard" {
+ input = filemd5("${path.module}/dashboard/fastapi.json")
+}
+
 resource "kubernetes_config_map" "langflow_fastapi_dashboard" {
   metadata {
     name      = "langflow-fastapi-dashboard"
@@ -189,11 +193,11 @@ resource "kubernetes_config_map" "langflow_fastapi_dashboard" {
     labels = {
       "${data.terraform_remote_state.prom_stack.outputs.grafana_dashboard_label_key}" = "${data.terraform_remote_state.prom_stack.outputs.grafana_dashboard_label_value}"
     }
-    annotations = {
-      "checksum/config" = filemd5("${path.module}/dashboard/fastapi.json")
-    }
   }
   data = {
     "fastapi-dashboard.json" = file("${path.module}/dashboard/fastapi.json")
+  }
+  lifecycle {
+    replace_triggered_by = [ terraform_data.langflow_fastapi_dashboard ]
   }
 }
