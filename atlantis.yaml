@@ -7,7 +7,7 @@ projects:
   dir: iac/ide/environments/prod
   workflow: kube-deploy
   autoplan:
-    when_modified: ["*.hcl", "../*.hcl", "../../infra/*.tf", "../../infra/*.yaml"]
+    when_modified: ["*.hcl", "../*.hcl", "../../infra/*.tf", "../../infra/*.yaml, ../../infra/dashboards/*.json"]
 - name: langflow-postgresql-prod
   dir: iac/postgresql/environments/prod
   workflow: kube-deploy
