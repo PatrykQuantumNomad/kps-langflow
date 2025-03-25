@@ -189,8 +189,10 @@ resource "kubernetes_config_map" "langflow_fastapi_dashboard" {
     labels = {
       "${data.terraform_remote_state.prom_stack.outputs.grafana_dashboard_label_key}" = "${data.terraform_remote_state.prom_stack.outputs.grafana_dashboard_label_value}"
     }
+    annotations = {
+      "checksum/config" = filemd5("${path.module}/dashboards/fastapi.json")
+    }
   }
-
   data = {
     "fastapi-dashboard.json" = file("${path.module}/dashboard/fastapi.json")
   }
