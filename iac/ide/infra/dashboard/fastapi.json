@@ -25,6 +25,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
+  "id": 17205,
   "links": [],
   "liveNow": false,
   "panels": [
@@ -84,7 +85,7 @@
           "calcs": [
             "allValues"
           ],
-          "fields": "/^ 3\\.12\\.9$/",
+          "fields": "/^3\\.12\\.9$/",
           "limit": 1,
           "values": true
         },
@@ -168,7 +169,7 @@
           "calcs": [
             "allValues"
           ],
-          "fields": "/^ 0\\.115\\.8$/",
+          "fields": "/^0\\.115\\.8$/",
           "limit": 1,
           "values": true
         },
@@ -252,7 +253,7 @@
           "calcs": [
             "allValues"
           ],
-          "fields": "/^ 1\\.2\\.0$/",
+          "fields": "/^1\\.2\\.0$/",
           "limit": 1,
           "values": true
         },
@@ -944,6 +945,6 @@
   "timezone": "",
   "title": "FastAPI - LangFlow",
   "uid": "fastapi-LangFlow",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }
