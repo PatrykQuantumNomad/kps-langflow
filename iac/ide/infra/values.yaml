@@ -279,6 +279,8 @@ frontend:
   extraEnvVars:
   - name: NGINX_LOG_FORMAT
     value: "json"
+  - name: SUPPRESS_PROBE_LOGS
+    value: "true"
   ## @param frontend.extraEnvVarsCM ConfigMap containing extra environment variables
   ##
   extraEnvVarsCM: ""
