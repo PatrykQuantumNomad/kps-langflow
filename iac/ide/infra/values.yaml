@@ -731,14 +731,14 @@ backend:
   ##
   extraVolumes:
   - name: cache
-    emptyDir: {}    
+    emptyDir:
+      medium: Memory
   - name: data
     emptyDir: {}    
   - name: flows
     emptyDir: {}
   - name: db
-    emptyDir:
-      medium: Memory
+    emptyDir: {}     
   - name: tmp
     emptyDir:
       medium: Memory
