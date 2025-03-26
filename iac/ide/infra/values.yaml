@@ -712,8 +712,8 @@ backend:
   ## @param backend.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the pods
   ##
   extraVolumeMounts:
-  - name: tmp
-    mountPath: /tmp
+  - name: cache
+    mountPath: /app/cache
     readOnly: false
   - name: data
     mountPath: /app/data
@@ -724,17 +724,25 @@ backend:
   - name: db
     mountPath: /app/db
     readOnly: false
+  - name: tmp
+    mountPath: /app/tmp
+    readOnly: false
   ## @param backend.extraVolumes Optionally specify extra list of additional volumes for the pods
   ##
   extraVolumes:
-  - name: tmp
+  - name: cache
     emptyDir: {}    
   - name: data
     emptyDir: {}    
   - name: flows
     emptyDir: {}
   - name: db
-    emptyDir: {}
+    emptyDir:
+      medium: Memory
+  - name: tmp
+    emptyDir:
+      medium: Memory
+
   ## @param backend.extraVolumeClaimTemplates Optionally specify extra list of volumesClaimTemplates for the statefulset
   ##
   extraVolumeClaimTemplates: []
